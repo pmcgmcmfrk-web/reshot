@@ -28,11 +28,13 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .tint(AppColors.accentPrimary)
         .onAppear {
-            let appearance = UITabBarAppearance()
-            appearance.configureWithOpaqueBackground()
-            appearance.backgroundColor = UIColor(AppColors.bgPrimary)
-            UITabBar.appearance().standardAppearance = appearance
-            UITabBar.appearance().scrollEdgeAppearance = appearance
+            if #unavailable(iOS 26) {
+                let appearance = UITabBarAppearance()
+                appearance.configureWithOpaqueBackground()
+                appearance.backgroundColor = UIColor(AppColors.bgPrimary)
+                UITabBar.appearance().standardAppearance = appearance
+                UITabBar.appearance().scrollEdgeAppearance = appearance
+            }
 
             screenshotMonitor.startMonitoring()
         }

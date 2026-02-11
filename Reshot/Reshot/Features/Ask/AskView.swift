@@ -39,15 +39,31 @@ struct AskView: View {
                             .foregroundColor(AppColors.textPrimary)
                             .multilineTextAlignment(.center)
 
-                        VStack(spacing: AppSpacing.sm) {
-                            SuggestionChip(text: "What products have I saved?") {
-                                viewModel.sendMessage("What products have I saved?")
+                        if #available(iOS 26, *) {
+                            GlassEffectContainer(spacing: AppSpacing.sm) {
+                                VStack(spacing: AppSpacing.sm) {
+                                    SuggestionChip(text: "What products have I saved?") {
+                                        viewModel.sendMessage("What products have I saved?")
+                                    }
+                                    SuggestionChip(text: "Summarize my travel plans") {
+                                        viewModel.sendMessage("Summarize my travel plans")
+                                    }
+                                    SuggestionChip(text: "Find the recipe I screenshotted") {
+                                        viewModel.sendMessage("Find the recipe I screenshotted")
+                                    }
+                                }
                             }
-                            SuggestionChip(text: "Summarize my travel plans") {
-                                viewModel.sendMessage("Summarize my travel plans")
-                            }
-                            SuggestionChip(text: "Find the recipe I screenshotted") {
-                                viewModel.sendMessage("Find the recipe I screenshotted")
+                        } else {
+                            VStack(spacing: AppSpacing.sm) {
+                                SuggestionChip(text: "What products have I saved?") {
+                                    viewModel.sendMessage("What products have I saved?")
+                                }
+                                SuggestionChip(text: "Summarize my travel plans") {
+                                    viewModel.sendMessage("Summarize my travel plans")
+                                }
+                                SuggestionChip(text: "Find the recipe I screenshotted") {
+                                    viewModel.sendMessage("Find the recipe I screenshotted")
+                                }
                             }
                         }
                     }
@@ -123,7 +139,7 @@ struct AskView: View {
                 }
                 .padding(.horizontal, AppSpacing.lg)
                 .padding(.vertical, AppSpacing.sm)
-                .background(AppColors.bgPrimary)
+                .modifier(GlassInputBarModifier())
             }
         }
     }
@@ -135,20 +151,30 @@ struct SuggestionChip: View {
 
     var body: some View {
         Button(action: action) {
-            Text(text)
-                .font(AppTypography.body)
-                .foregroundColor(AppColors.textPrimary)
-                .padding(.horizontal, AppSpacing.lg)
-                .padding(.vertical, AppSpacing.sm)
-                .frame(maxWidth: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                        .fill(AppColors.bgSurface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                                .stroke(Color.white.opacity(0.06), lineWidth: 1)
-                        )
-                )
+            if #available(iOS 26, *) {
+                Text(text)
+                    .font(AppTypography.body)
+                    .foregroundColor(AppColors.textPrimary)
+                    .padding(.horizontal, AppSpacing.lg)
+                    .padding(.vertical, AppSpacing.sm)
+                    .frame(maxWidth: .infinity)
+                    .glassEffect(.regular.interactive(), in: .rect(cornerRadius: AppSpacing.cornerRadius))
+            } else {
+                Text(text)
+                    .font(AppTypography.body)
+                    .foregroundColor(AppColors.textPrimary)
+                    .padding(.horizontal, AppSpacing.lg)
+                    .padding(.vertical, AppSpacing.sm)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                            .fill(AppColors.bgSurface)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                                    .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                            )
+                    )
+            }
         }
     }
 }

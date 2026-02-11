@@ -18,10 +18,7 @@ struct ActionRow: View {
                     .foregroundColor(AppColors.textDisabled)
             }
             .padding(AppSpacing.cardPadding)
-            .background(
-                RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                    .fill(AppColors.bgSurface)
-            )
+            .modifier(GlassBackgroundModifier(cornerRadius: AppSpacing.smallCornerRadius))
         }
         .buttonStyle(.plain)
     }

@@ -3,13 +3,16 @@ import Supabase
 
 @main
 struct ReshotApp: App {
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var isAuthenticated = false
     @State private var isCheckingAuth = true
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if isCheckingAuth {
+                if !hasCompletedOnboarding {
+                    OnboardingView()
+                } else if isCheckingAuth {
                     ZStack {
                         AppColors.bgPrimary.ignoresSafeArea()
                         ProgressView()
@@ -22,6 +25,9 @@ struct ReshotApp: App {
                 }
             }
             .preferredColorScheme(.dark)
+            .onOpenURL { url in
+                SupabaseManager.shared.client.handle(url)
+            }
             .task {
                 await checkAuth()
                 // Listen for auth state changes

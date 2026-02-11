@@ -63,6 +63,8 @@ struct DetailSheet: View {
                             ExtractedDataView(data: data)
                         }
                     }
+                    .padding(AppSpacing.cardPadding)
+                    .modifier(GlassBackgroundModifier(cornerRadius: AppSpacing.cornerRadius))
 
                     // Suggested Actions
                     VStack(alignment: .leading, spacing: AppSpacing.sm) {
@@ -77,6 +79,8 @@ struct DetailSheet: View {
                             }
                         }
                     }
+                    .padding(AppSpacing.cardPadding)
+                    .modifier(GlassBackgroundModifier(cornerRadius: AppSpacing.cornerRadius))
 
                     // Metadata footer
                     VStack(alignment: .leading, spacing: AppSpacing.xs) {

@@ -21,6 +21,8 @@ struct FeedView: View {
                 }
                 .padding(.horizontal, AppSpacing.lg)
                 .padding(.top, AppSpacing.sm)
+                .padding(.bottom, AppSpacing.xs)
+                .modifier(GlassHeaderModifier())
 
                 // Filter chips
                 FilterChips(selected: $viewModel.selectedCategory)
