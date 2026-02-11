@@ -430,7 +430,7 @@ Supabase Platform
   |-- Realtime (live UI updates)
   |
   v
-AI Provider (Claude Opus 4.6 or Gemini — TBD)
+Gemini 2.5 Flash (screenshot analysis) + Claude Opus 4.6 (Ask tab reasoning)
 ```
 
 ### Database Schema
@@ -516,18 +516,18 @@ messages (
 
 ### Edge Functions
 
-#### 1. `process-screenshot` (main brain)
+#### 1. `process-screenshot` (main brain) — Gemini 2.5 Flash
 
 - **Trigger:** iOS uploads image, calls function
 - **Input:** image from Storage, user_id, source_app
 - **Process:**
-  1. Send image to AI with structured JSON prompt
+  1. Send image to Gemini 2.5 Flash with structured JSON prompt
   2. Generate embedding for semantic search
   3. Insert into screenshots table
   4. Auto-assign to smart collection
   5. Push update via Realtime
 - **Output:** Full screenshot record
-- **Duration:** ~2-4 seconds
+- **Duration:** ~1-2 seconds (Gemini Flash is near-instant)
 
 #### 2. `run-automations` (background worker)
 
@@ -539,15 +539,16 @@ messages (
   - `reminder`: check approaching dates
 - **On trigger:** Update status, send push notification
 
-#### 3. `ask-screenshots` (chat engine)
+#### 3. `ask-screenshots` (chat engine) — Claude Opus 4.6
 
 - **Trigger:** User sends message in Ask tab
 - **Process:**
   1. Embed user message
-  2. Vector search for top 10 relevant screenshots
-  3. Build Claude prompt with conversation history + matched screenshots
-  4. Stream response
-- **Output:** Assistant message with screenshot references
+  2. Vector search (pgvector) for top 10 relevant screenshots
+  3. Build Claude Opus 4.6 prompt with conversation history + matched screenshot images + extracted_data
+  4. Stream response back to iOS app
+- **Output:** Assistant message with screenshot references and inline actions
+- **Why Opus:** Multi-image reasoning, cross-screenshot synthesis, nuanced answers with citations
 
 ### AI Prompt (core intelligence)
 
@@ -647,11 +648,55 @@ ReshotApp/
 
 ---
 
-## 8. Open Decisions
+## 8. AI Provider Decision (RESOLVED)
+
+**Decision: Gemini 2.5 Flash for screenshot analysis + Claude Opus 4.6 for Ask tab reasoning.**
+
+### Rationale
+
+| Concern | Gemini 2.5 Flash (screenshots) | Claude Opus 4.6 (Ask tab) |
+|---|---|---|
+| **Role** | Fast classification + structured extraction | Deep reasoning, multi-image synthesis, chat |
+| **Why this model** | $0.30/$2.50 per MTok, <1s response, natively multimodal, ~258 tokens per image | #1 intelligence index, best agentic reasoning, best multi-image synthesis |
+| **Cost per call** | ~$0.001 per screenshot | ~$0.02 per chat message |
+| **Speed** | Near-instant card population | Streaming response in Ask tab |
+
+### Architecture
+
+```
+Screenshot taken → Supabase Storage → Edge Function (process-screenshot)
+                                           │
+                                           ▼
+                                    Gemini 2.5 Flash
+                                    (category, title, extracted_data,
+                                     suggested_actions, contact_matches)
+                                           │
+                                           ▼
+                                    Postgres + Feed card appears
+
+Ask tab message → Edge Function (ask-screenshots)
+                        │
+                        ▼
+                  Vector search (pgvector) → top 10 screenshots
+                        │
+                        ▼
+                  Claude Opus 4.6
+                  (conversation + matched screenshots + images)
+                        │
+                        ▼
+                  Streamed response with citations
+```
+
+### Hackathon Judging Story
+
+"We use Gemini Flash for real-time screenshot classification — it processes images in under a second so the experience feels instant. But when you talk to your screenshots in the Ask tab, that's Claude Opus 4.6 doing multi-image reasoning, cross-screenshot synthesis, and generating actionable insights. We picked the right model for each job."
+
+This positions Opus where it matters most (25% judging weight) — the Ask tab is the most impressive demo moment.
+
+## 9. Open Decisions
 
 | Decision | Options | Recommendation |
 |---|---|---|
-| AI Provider | Claude Opus 4.6 vs Gemini | Compare both once screens are built. Claude for judging criteria, Gemini if API is faster/cheaper for vision. |
 | App Name | "Reshot" vs "Intnt" vs other | TBD — pick before demo |
 | Push Notifications | APNs direct vs Supabase + OneSignal | APNs direct is simpler for hackathon |
 | Price Monitoring | Scrape URLs vs price API | Start with URL scraping in Edge Functions |
