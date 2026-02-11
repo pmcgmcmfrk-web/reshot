@@ -22,7 +22,7 @@
 		F1000013 /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000013; };
 		F1000014 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000014; };
 		F1000015 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000015; };
-		F1000099 /* DemoDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000099; };
+		F10000B1 /* DemoDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000B1; };
 		F1000016 /* SupabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000016; };
 		F1000017 /* ScreenshotMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000017; };
 		F1000018 /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000018; };
@@ -64,7 +64,7 @@
 		F2000013 /* Collection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Collection.swift; sourceTree = "<group>"; };
 		F2000014 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
 		F2000015 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
-		F2000099 /* DemoDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataProvider.swift; sourceTree = "<group>"; };
+		F20000B1 /* DemoDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataProvider.swift; sourceTree = "<group>"; };
 		F2000016 /* SupabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseManager.swift; sourceTree = "<group>"; };
 		F2000017 /* ScreenshotMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotMonitor.swift; sourceTree = "<group>"; };
 		F2000018 /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
@@ -166,7 +166,7 @@
 			isa = PBXGroup;
 			children = (
 				F2000015 /* Config.swift */,
-				F2000099 /* DemoDataProvider.swift */,
+				F20000B1 /* DemoDataProvider.swift */,
 				F2000016 /* SupabaseManager.swift */,
 				F2000017 /* ScreenshotMonitor.swift */,
 							7445E09BDFFC447FAE1F9EF1 /* DemoDataProvider.swift */,
@@ -350,7 +350,7 @@
 				F1000013 /* Collection.swift in Sources */,
 				F1000014 /* ChatMessage.swift in Sources */,
 				F1000015 /* Config.swift in Sources */,
-				F1000099 /* DemoDataProvider.swift in Sources */,
+				F10000B1 /* DemoDataProvider.swift in Sources */,
 				F1000016 /* SupabaseManager.swift in Sources */,
 				F1000017 /* ScreenshotMonitor.swift in Sources */,
 				F1000018 /* FeedView.swift in Sources */,
