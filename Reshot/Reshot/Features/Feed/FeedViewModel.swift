@@ -1,0 +1,101 @@
+import Foundation
+import Supabase
+
+@MainActor
+final class FeedViewModel: ObservableObject {
+    @Published var screenshots: [Screenshot] = []
+    @Published var selectedCategory: String? = nil
+    @Published var isLoading = false
+
+    private var realtimeChannel: RealtimeChannelV2?
+
+    func loadScreenshots() async {
+        isLoading = true
+        do {
+            let userId = try await SupabaseManager.shared.client.auth.session.user.id
+
+            var query = SupabaseManager.shared.client
+                .from("screenshots")
+                .select()
+                .eq("user_id", value: userId)
+
+            if let category = selectedCategory {
+                query = query.eq("category", value: category)
+            }
+
+            screenshots = try await query.order("created_at", ascending: false).execute().value
+        } catch {
+            print("Error loading screenshots: \(error)")
+        }
+        isLoading = false
+    }
+
+    func subscribeToRealtime() async {
+        do {
+            let userId = try await SupabaseManager.shared.client.auth.session.user.id
+
+            let channel = SupabaseManager.shared.client.realtimeV2.channel("screenshots")
+
+            let insertions = channel.postgresChange(
+                InsertAction.self,
+                table: "screenshots",
+                filter: "user_id=eq.\(userId.uuidString)"
+            )
+
+            let updates = channel.postgresChange(
+                UpdateAction.self,
+                table: "screenshots",
+                filter: "user_id=eq.\(userId.uuidString)"
+            )
+
+            self.realtimeChannel = channel
+            await channel.subscribe()
+
+            Task {
+                for await insertion in insertions {
+                    if let new: Screenshot = try? insertion.decodeRecord(as: Screenshot.self, decoder: .iso8601) {
+                        self.screenshots.insert(new, at: 0)
+                    }
+                }
+            }
+
+            for await update in updates {
+                if let updated: Screenshot = try? update.decodeRecord(as: Screenshot.self, decoder: .iso8601) {
+                    if let idx = self.screenshots.firstIndex(where: { $0.id == updated.id }) {
+                        self.screenshots[idx] = updated
+                    }
+                }
+            }
+        } catch {
+            print("Realtime error: \(error)")
+        }
+    }
+
+    func unsubscribe() {
+        Task {
+            await realtimeChannel?.unsubscribe()
+        }
+    }
+}
+
+extension JSONDecoder {
+    static var iso8601: JSONDecoder {
+        let decoder = JSONDecoder()
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let dateString = try container.decode(String.self)
+            if let date = formatter.date(from: dateString) {
+                return date
+            }
+            // Try without fractional seconds
+            formatter.formatOptions = [.withInternetDateTime]
+            if let date = formatter.date(from: dateString) {
+                return date
+            }
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Cannot decode date: \(dateString)")
+        }
+        return decoder
+    }
+}

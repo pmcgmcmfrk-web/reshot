@@ -1,0 +1,152 @@
+import SwiftUI
+
+struct AutomationsView: View {
+    @StateObject private var viewModel = AutomationsViewModel()
+    @State private var selectedTab = 0
+
+    var body: some View {
+        ZStack {
+            AppColors.bgPrimary.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                // Header
+                HStack {
+                    Text("Automations")
+                        .font(AppTypography.screenTitle)
+                        .foregroundColor(AppColors.textPrimary)
+                    Spacer()
+                }
+                .padding(.horizontal, AppSpacing.lg)
+                .padding(.top, AppSpacing.sm)
+
+                // Active / History toggle
+                Picker("", selection: $selectedTab) {
+                    Text("Active").tag(0)
+                    Text("History").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, AppSpacing.lg)
+                .padding(.vertical, AppSpacing.md)
+
+                if viewModel.automations.isEmpty && !viewModel.isLoading {
+                    Spacer()
+                    VStack(spacing: AppSpacing.lg) {
+                        Image(systemName: "bolt.circle")
+                            .font(.system(size: 48))
+                            .foregroundColor(AppColors.textDisabled)
+                        Text("No automations yet.\nTap an action on any screenshot to create one.")
+                            .font(AppTypography.body)
+                            .foregroundColor(AppColors.textSecondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    Spacer()
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: AppSpacing.cardGap) {
+                            ForEach(filteredAutomations) { automation in
+                                AutomationCard(automation: automation) {
+                                    Task { await viewModel.toggleAutomation(automation) }
+                                }
+                                .padding(.horizontal, AppSpacing.lg)
+                            }
+                        }
+                        .padding(.bottom, AppSpacing.xxl)
+                    }
+                }
+            }
+        }
+        .task {
+            await viewModel.loadAutomations()
+        }
+    }
+
+    private var filteredAutomations: [Automation] {
+        if selectedTab == 0 {
+            return viewModel.automations.filter { $0.status == "active" }
+        } else {
+            return viewModel.automations.filter { $0.status != "active" }
+        }
+    }
+}
+
+struct AutomationCard: View {
+    let automation: Automation
+    let onToggle: () -> Void
+
+    var body: some View {
+        HStack(spacing: AppSpacing.md) {
+            // Icon
+            Text(iconForType(automation.type))
+                .font(.system(size: 28))
+                .frame(width: 44, height: 44)
+
+            // Info
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                Text(labelForType(automation.type))
+                    .font(AppTypography.cardTitle)
+                    .foregroundColor(AppColors.textPrimary)
+
+                HStack(spacing: AppSpacing.xs) {
+                    Circle()
+                        .fill(automation.status == "active" ? AppColors.success : AppColors.textDisabled)
+                        .frame(width: 6, height: 6)
+                    Text(automation.status.capitalized)
+                        .font(AppTypography.caption)
+                        .foregroundColor(AppColors.textSecondary)
+
+                    if let lastChecked = automation.lastCheckedAt {
+                        Text("\u{00B7} Checked \(timeAgo(lastChecked))")
+                            .font(AppTypography.caption)
+                            .foregroundColor(AppColors.textDisabled)
+                    }
+                }
+            }
+
+            Spacer()
+
+            // Toggle
+            Button(action: onToggle) {
+                Image(systemName: automation.status == "active" ? "pause.circle.fill" : "play.circle.fill")
+                    .font(.system(size: 24))
+                    .foregroundColor(automation.status == "active" ? AppColors.warning : AppColors.success)
+            }
+        }
+        .padding(AppSpacing.cardPadding)
+        .background(
+            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                .fill(AppColors.bgSurface.opacity(0.6))
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                )
+        )
+    }
+
+    private func iconForType(_ type: String) -> String {
+        switch type {
+        case "price_watch": return "\u{1F4B0}"
+        case "restock": return "\u{1F514}"
+        case "flight_status": return "\u{2708}\u{FE0F}"
+        case "add_calendar": return "\u{1F4C5}"
+        case "reminder": return "\u{23F0}"
+        default: return "\u{26A1}"
+        }
+    }
+
+    private func labelForType(_ type: String) -> String {
+        switch type {
+        case "price_watch": return "Price Tracker"
+        case "restock": return "Restock Alert"
+        case "flight_status": return "Flight Tracker"
+        case "add_calendar": return "Calendar Event"
+        case "reminder": return "Reminder"
+        default: return type.replacingOccurrences(of: "_", with: " ").capitalized
+        }
+    }
+
+    private func timeAgo(_ date: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        return formatter.localizedString(for: date, relativeTo: Date())
+    }
+}
