@@ -1,7 +1,6 @@
 import Foundation
 import Supabase
 
-// Local chat message for UI (not persisted)
 struct LocalChatMessage: Identifiable {
     let id = UUID()
     let role: String
@@ -13,6 +12,8 @@ final class AskViewModel: ObservableObject {
     @Published var messages: [LocalChatMessage] = []
     @Published var inputText = ""
     @Published var isThinking = false
+    
+    var isDemoMode = false
 
     func sendMessage(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -21,6 +22,17 @@ final class AskViewModel: ObservableObject {
         inputText = ""
         messages.append(LocalChatMessage(role: "user", content: trimmed))
         isThinking = true
+
+        if isDemoMode {
+            // Simulate thinking delay for realism
+            Task {
+                try? await Task.sleep(for: .milliseconds(Int.random(in: 800...1500)))
+                let response = DemoDataProvider.shared.demoResponse(for: trimmed)
+                messages.append(LocalChatMessage(role: "assistant", content: response))
+                isThinking = false
+            }
+            return
+        }
 
         Task {
             do {
@@ -36,6 +48,11 @@ final class AskViewModel: ObservableObject {
 
     func clearChat() {
         messages = []
+    }
+    
+    func loadSampleChat() {
+        guard isDemoMode && messages.isEmpty else { return }
+        // Don't pre-populate — let user interact fresh
     }
 
     private func callAskFunction(message: String) async throws -> String {

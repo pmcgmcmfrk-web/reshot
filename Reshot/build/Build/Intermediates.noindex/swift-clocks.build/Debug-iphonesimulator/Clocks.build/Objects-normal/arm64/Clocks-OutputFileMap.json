@@ -1,0 +1,89 @@
+{
+  "" : {
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Clocks-primary.dia",
+    "emit-module-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Clocks-primary-emit-module.d",
+    "emit-module-diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Clocks-primary-emit-module.dia",
+    "pch" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Clocks-primary-Bridging-header.pch",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Clocks-primary.swiftdeps"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/AnyClock.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/AnyClock.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/AnyClock.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/AnyClock.dia",
+    "index-unit-output-path" : "/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/AnyClock.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/AnyClock.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/AnyClock.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/AnyClock.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/AnyClock~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/ImmediateClock.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/ImmediateClock.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/ImmediateClock.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/ImmediateClock.dia",
+    "index-unit-output-path" : "/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/ImmediateClock.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/ImmediateClock.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/ImmediateClock.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/ImmediateClock.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/ImmediateClock~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/Internal/Lock.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Lock.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Lock.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Lock.dia",
+    "index-unit-output-path" : "/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Lock.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Lock.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Lock.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Lock.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Lock~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/Internal/_AsyncTimerSequence.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/_AsyncTimerSequence.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/_AsyncTimerSequence.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/_AsyncTimerSequence.dia",
+    "index-unit-output-path" : "/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/_AsyncTimerSequence.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/_AsyncTimerSequence.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/_AsyncTimerSequence.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/_AsyncTimerSequence.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/_AsyncTimerSequence~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/SwiftUI.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/SwiftUI.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/SwiftUI.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/SwiftUI.dia",
+    "index-unit-output-path" : "/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/SwiftUI.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/SwiftUI.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/SwiftUI.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/SwiftUI.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/SwiftUI~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/TestClock.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/TestClock.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/TestClock.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/TestClock.dia",
+    "index-unit-output-path" : "/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/TestClock.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/TestClock.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/TestClock.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/TestClock.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/TestClock~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/Timer.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Timer.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Timer.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Timer.dia",
+    "index-unit-output-path" : "/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Timer.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Timer.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Timer.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Timer.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/Timer~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/UnimplementedClock.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/UnimplementedClock.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/UnimplementedClock.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/UnimplementedClock.dia",
+    "index-unit-output-path" : "/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/UnimplementedClock.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/UnimplementedClock.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/UnimplementedClock.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/UnimplementedClock.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-clocks.build/Debug-iphonesimulator/Clocks.build/Objects-normal/arm64/UnimplementedClock~partial.swiftmodule"
+  }
+}

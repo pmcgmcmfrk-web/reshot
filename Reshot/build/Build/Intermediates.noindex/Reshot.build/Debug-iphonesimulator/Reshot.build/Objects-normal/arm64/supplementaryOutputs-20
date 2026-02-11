@@ -1,0 +1,23 @@
+{
+  "<project-root>/Reshot/Reshot/Core/ScreenshotMonitor.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ScreenshotMonitor.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ScreenshotMonitor.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ScreenshotMonitor.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ScreenshotMonitor.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ScreenshotMonitor.swiftdeps"
+  },
+  "<project-root>/Reshot/Reshot/Features/Feed/FeedView.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedView.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedView.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedView.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedView.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedView.swiftdeps"
+  },
+  "<project-root>/Reshot/Reshot/Features/Feed/FeedViewModel.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedViewModel.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedViewModel.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedViewModel.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedViewModel.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/FeedViewModel.swiftdeps"
+  }
+}

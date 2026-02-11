@@ -4,6 +4,7 @@ struct AskView: View {
     @StateObject private var viewModel = AskViewModel()
     @FocusState private var isInputFocused: Bool
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isDemoMode) private var isDemoMode
 
     var body: some View {
         NavigationStack {
@@ -111,6 +112,9 @@ struct AskView: View {
                 }
             }
             .navigationTitle("Ask")
+            .onAppear {
+                viewModel.isDemoMode = isDemoMode
+            }
             .toolbar {
                 if !viewModel.messages.isEmpty {
                     ToolbarItem(placement: .navigationBarTrailing) {

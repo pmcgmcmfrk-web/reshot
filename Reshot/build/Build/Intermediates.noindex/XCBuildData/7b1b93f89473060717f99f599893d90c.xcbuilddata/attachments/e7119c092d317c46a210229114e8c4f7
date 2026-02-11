@@ -1,0 +1,8 @@
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/AnyClock.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/ImmediateClock.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/Internal/Lock.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/Internal/_AsyncTimerSequence.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/SwiftUI.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/TestClock.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/Timer.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-clocks/Sources/Clocks/UnimplementedClock.swift

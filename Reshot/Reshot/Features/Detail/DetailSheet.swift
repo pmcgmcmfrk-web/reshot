@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct DetailSheet: View {
     let screenshot: Screenshot
@@ -147,6 +148,8 @@ struct DetailSheet: View {
     }
 
     private func handleAction(_ action: SuggestedAction) {
+        let impact = UIImpactFeedbackGenerator(style: .medium)
+        impact.impactOccurred()
         switch action.type {
         case "price_watch", "restock":
             createAutomation(type: action.type)

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>colors</key>
+	<array>
+		<dict>
+			<key>catalogPath</key>
+			<string><project-root>/Reshot/Reshot/Assets.xcassets</string>
+			<key>objcSymbol</key>
+			<string>ACColorNameAccentColor</string>
+			<key>relativePath</key>
+			<string>./AccentColor.colorset</string>
+			<key>swiftSymbol</key>
+			<string>accent</string>
+		</dict>
+		<dict>
+			<key>catalogPath</key>
+			<string><project-root>/Reshot/Reshot/Assets.xcassets</string>
+			<key>objcSymbol</key>
+			<string>ACColorNameAccentPrimary</string>
+			<key>relativePath</key>
+			<string>./AccentPrimary.colorset</string>
+			<key>swiftSymbol</key>
+			<string>accentPrimary</string>
+		</dict>
+		<dict>
+			<key>catalogPath</key>
+			<string><project-root>/Reshot/Reshot/Assets.xcassets</string>
+			<key>objcSymbol</key>
+			<string>ACColorNameAccentSecondary</string>
+			<key>relativePath</key>
+			<string>./AccentSecondary.colorset</string>
+			<key>swiftSymbol</key>
+			<string>accentSecondary</string>
+		</dict>
+	</array>
+	<key>images</key>
+	<array/>
+	<key>symbols</key>
+	<array/>
+</dict>
+</plist>

@@ -1,0 +1,119 @@
+{
+  "" : {
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ConcurrencyExtras-primary.dia",
+    "emit-module-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ConcurrencyExtras-primary-emit-module.d",
+    "emit-module-diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ConcurrencyExtras-primary-emit-module.dia",
+    "pch" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ConcurrencyExtras-primary-Bridging-header.pch",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ConcurrencyExtras-primary.swiftdeps"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/ActorIsolated.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ActorIsolated.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ActorIsolated.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ActorIsolated.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ActorIsolated.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ActorIsolated.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ActorIsolated.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ActorIsolated.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/ActorIsolated~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/AnyHashableSendable.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AnyHashableSendable.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AnyHashableSendable.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AnyHashableSendable.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AnyHashableSendable.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AnyHashableSendable.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AnyHashableSendable.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AnyHashableSendable.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AnyHashableSendable~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/AsyncStream.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncStream.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncStream.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncStream.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncStream.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncStream.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncStream.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncStream.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncStream~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/AsyncThrowingStream.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncThrowingStream.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncThrowingStream.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncThrowingStream.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncThrowingStream.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncThrowingStream.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncThrowingStream.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncThrowingStream.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/AsyncThrowingStream~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/Internal/Locking.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Locking.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Locking.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Locking.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Locking.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Locking.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Locking.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Locking.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Locking~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/Internal/UncheckedBox.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedBox.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedBox.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedBox.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedBox.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedBox.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedBox.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedBox.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedBox~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/LockIsolated.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/LockIsolated.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/LockIsolated.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/LockIsolated.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/LockIsolated.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/LockIsolated.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/LockIsolated.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/LockIsolated.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/LockIsolated~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/MainSerialExecutor.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/MainSerialExecutor.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/MainSerialExecutor.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/MainSerialExecutor.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/MainSerialExecutor.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/MainSerialExecutor.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/MainSerialExecutor.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/MainSerialExecutor.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/MainSerialExecutor~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/Result.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Result.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Result.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Result.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Result.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Result.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Result.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Result.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Result~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/Task.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Task.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Task.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Task.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Task.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Task.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Task.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Task.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/Task~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/UncheckedSendable.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedSendable.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedSendable.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedSendable.dia",
+    "index-unit-output-path" : "/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedSendable.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedSendable.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedSendable.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedSendable.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/swift-concurrency-extras.build/Debug-iphonesimulator/ConcurrencyExtras.build/Objects-normal/arm64/UncheckedSendable~partial.swiftmodule"
+  }
+}

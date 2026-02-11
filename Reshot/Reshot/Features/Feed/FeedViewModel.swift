@@ -6,11 +6,25 @@ final class FeedViewModel: ObservableObject {
     @Published var screenshots: [Screenshot] = []
     @Published var selectedCategory: String? = nil
     @Published var isLoading = false
+    
+    var isDemoMode = false
 
     private var realtimeChannel: RealtimeChannelV2?
 
     func loadScreenshots() async {
         isLoading = true
+        
+        if isDemoMode {
+            let all = DemoDataProvider.shared.screenshots
+            if let category = selectedCategory {
+                screenshots = all.filter { $0.category?.lowercased() == category.lowercased() }
+            } else {
+                screenshots = all
+            }
+            isLoading = false
+            return
+        }
+        
         do {
             let userId = try await SupabaseManager.shared.client.auth.session.user.id
 
@@ -31,6 +45,8 @@ final class FeedViewModel: ObservableObject {
     }
 
     func subscribeToRealtime() async {
+        guard !isDemoMode else { return }
+        
         do {
             let userId = try await SupabaseManager.shared.client.auth.session.user.id
 
@@ -91,7 +107,6 @@ extension JSONDecoder {
             if let date = formatter.date(from: dateString) {
                 return date
             }
-            // Try without fractional seconds
             formatter.formatOptions = [.withInternetDateTime]
             if let date = formatter.date(from: dateString) {
                 return date

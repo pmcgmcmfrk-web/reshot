@@ -1,0 +1,40 @@
+{
+  "source": "<project-root>/Reshot/Reshot/Features/Feed/FeedView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Reshot",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 75
+        }
+      },
+      {
+        "comment": "",
+        "key": "Processing screenshot...",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 33
+        }
+      },
+      {
+        "comment": "",
+        "key": "Take a screenshot\nanywhere — we'll\nhandle the rest",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 113
+        }
+      },
+      {
+        "comment": "",
+        "key": "Your screenshots will appear here\nwith AI analysis and actions.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 118
+        }
+      }
+    ]
+  },
+  "version": 1
+}

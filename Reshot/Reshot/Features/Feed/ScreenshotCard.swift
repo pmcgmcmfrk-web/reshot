@@ -5,12 +5,26 @@ struct ScreenshotCard: View {
     var onTap: () -> Void = {}
     @Environment(\.colorScheme) private var colorScheme
 
+    private var isDemoImage: Bool {
+        screenshot.imagePath.hasPrefix("demo://")
+    }
+
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 0) {
-                // Thumbnail — image-first, natural aspect ratio, max 280pt
+                // Thumbnail
                 if screenshot.status == "processing" {
                     processingImage
+                } else if isDemoImage {
+                    DemoThumbnail(path: screenshot.imagePath)
+                        .clipShape(
+                            UnevenRoundedRectangle(
+                                topLeadingRadius: AppSpacing.smallCornerRadius,
+                                bottomLeadingRadius: 0,
+                                bottomTrailingRadius: 0,
+                                topTrailingRadius: AppSpacing.smallCornerRadius
+                            )
+                        )
                 } else {
                     StorageImage(path: screenshot.imagePath) {
                         placeholder
@@ -91,13 +105,18 @@ struct ScreenshotCard: View {
 
     private var processingImage: some View {
         ZStack {
-            StorageImage(path: screenshot.imagePath) {
-                placeholder
+            if isDemoImage {
+                DemoThumbnail(path: screenshot.imagePath)
+                    .blur(radius: 6)
+            } else {
+                StorageImage(path: screenshot.imagePath) {
+                    placeholder
+                }
+                .aspectRatio(contentMode: .fit)
+                .frame(maxHeight: 280)
+                .frame(maxWidth: .infinity)
+                .blur(radius: 6)
             }
-            .aspectRatio(contentMode: .fit)
-            .frame(maxHeight: 280)
-            .frame(maxWidth: .infinity)
-            .blur(radius: 6)
 
             ShimmerView()
                 .opacity(0.6)
@@ -128,15 +147,29 @@ struct ScreenshotCard: View {
         switch category {
         case "product":
             let retailer = data["retailer"]?.stringValue ?? ""
-            let price = data["price"]?.doubleValue.map { String(format: "$%.2f", $0) } ?? ""
-            return [retailer, price].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+            let price = data["price"]?.stringValue ?? ""
+            return [retailer, price].filter { !$0.isEmpty }.joined(separator: " · ")
         case "flight":
             let airline = data["airline"]?.stringValue ?? ""
             let route = [data["departure"]?.stringValue, data["arrival"]?.stringValue]
-                .compactMap { $0 }.joined(separator: " \u{2192} ")
-            return [airline, route].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+                .compactMap { $0 }
+                .map { $0.components(separatedBy: " (").first ?? $0 }
+                .joined(separator: " → ")
+            return [airline, route].filter { !$0.isEmpty }.joined(separator: " · ")
         case "article":
             return data["publication"]?.stringValue ?? data["author"]?.stringValue ?? ""
+        case "recipe":
+            let cuisine = data["cuisine"]?.stringValue ?? ""
+            let time = data["cook_time"]?.stringValue ?? ""
+            return [cuisine, time].filter { !$0.isEmpty }.joined(separator: " · ")
+        case "event":
+            let venue = data["venue"]?.stringValue ?? ""
+            let date = data["date"]?.stringValue ?? ""
+            return [venue, date].filter { !$0.isEmpty }.joined(separator: " · ")
+        case "receipt", "finance":
+            let store = data["store"]?.stringValue ?? ""
+            let total = data["total"]?.stringValue ?? ""
+            return [store, total].filter { !$0.isEmpty }.joined(separator: " · ")
         default:
             return ""
         }

@@ -22,6 +22,7 @@
 		F1000013 /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000013; };
 		F1000014 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000014; };
 		F1000015 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000015; };
+		F1000099 /* DemoDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000099; };
 		F1000016 /* SupabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000016; };
 		F1000017 /* ScreenshotMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000017; };
 		F1000018 /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000018; };
@@ -43,6 +44,8 @@
 		F1000041 /* StorageImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000041; };
 		F1000050 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000050; };
 		F1000100 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = F5000100; };
+		F4E32738EB454E49AA6B8C71 /* DemoDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7445E09BDFFC447FAE1F9EF1 /* DemoDataProvider.swift */; };
+		36B89C06E66541A28B0BBC9D /* DemoThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -61,6 +64,7 @@
 		F2000013 /* Collection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Collection.swift; sourceTree = "<group>"; };
 		F2000014 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
 		F2000015 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		F2000099 /* DemoDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataProvider.swift; sourceTree = "<group>"; };
 		F2000016 /* SupabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseManager.swift; sourceTree = "<group>"; };
 		F2000017 /* ScreenshotMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotMonitor.swift; sourceTree = "<group>"; };
 		F2000018 /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
@@ -83,6 +87,8 @@
 		F2000041 /* StorageImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageImage.swift; sourceTree = "<group>"; };
 		F2000050 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		F2000099 /* Reshot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Reshot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7445E09BDFFC447FAE1F9EF1 /* DemoDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataProvider.swift; sourceTree = "<group>"; };
+		60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoThumbnail.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -140,7 +146,8 @@
 				F2000010 /* ThinkingOrb.swift */,
 				F2000040 /* GlassModifiers.swift */,
 				F2000041 /* StorageImage.swift */,
-			);
+							60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */,
+);
 			path = Components;
 			sourceTree = "<group>";
 		};
@@ -159,9 +166,11 @@
 			isa = PBXGroup;
 			children = (
 				F2000015 /* Config.swift */,
+				F2000099 /* DemoDataProvider.swift */,
 				F2000016 /* SupabaseManager.swift */,
 				F2000017 /* ScreenshotMonitor.swift */,
-			);
+							7445E09BDFFC447FAE1F9EF1 /* DemoDataProvider.swift */,
+);
 			path = Core;
 			sourceTree = "<group>";
 		};
@@ -341,6 +350,7 @@
 				F1000013 /* Collection.swift in Sources */,
 				F1000014 /* ChatMessage.swift in Sources */,
 				F1000015 /* Config.swift in Sources */,
+				F1000099 /* DemoDataProvider.swift in Sources */,
 				F1000016 /* SupabaseManager.swift in Sources */,
 				F1000017 /* ScreenshotMonitor.swift in Sources */,
 				F1000018 /* FeedView.swift in Sources */,
@@ -361,7 +371,9 @@
 				F1000040 /* GlassModifiers.swift in Sources */,
 				F1000041 /* StorageImage.swift in Sources */,
 				F1000050 /* OnboardingView.swift in Sources */,
-			);
+							F4E32738EB454E49AA6B8C71 /* DemoDataProvider.swift in Sources */,
+				36B89C06E66541A28B0BBC9D /* DemoThumbnail.swift in Sources */,
+);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */

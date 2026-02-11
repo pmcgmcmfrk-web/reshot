@@ -1,0 +1,32 @@
+{
+  "source": "<project-root>/Reshot/Reshot/Features/Detail/DetailSheet.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Suggested Actions",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 67
+        }
+      },
+      {
+        "comment": "",
+        "key": "Saved %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 86
+        }
+      },
+      {
+        "comment": "",
+        "key": "Source: %@",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 90
+        }
+      }
+    ]
+  },
+  "version": 1
+}

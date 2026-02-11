@@ -3,7 +3,9 @@ import SwiftUI
 struct FeedView: View {
     @StateObject private var viewModel = FeedViewModel()
     @EnvironmentObject private var screenshotMonitor: ScreenshotMonitor
+    @Environment(\.isDemoMode) private var isDemoMode
     @State private var selectedScreenshot: Screenshot?
+    @State private var cardsAppeared = false
 
     private let columns = [
         GridItem(.flexible(), spacing: 8),
@@ -24,7 +26,7 @@ struct FeedView: View {
                         }
 
                     // Processing indicator
-                    if screenshotMonitor.isProcessing {
+                    if !isDemoMode && screenshotMonitor.isProcessing {
                         HStack(spacing: AppSpacing.sm) {
                             ProgressView()
                                 .tint(AppColors.accentPrimary)
@@ -35,7 +37,7 @@ struct FeedView: View {
                         .padding(AppSpacing.sm)
                     }
 
-                    if let error = screenshotMonitor.errorMessage {
+                    if !isDemoMode, let error = screenshotMonitor.errorMessage {
                         Text(error)
                             .font(AppTypography.caption)
                             .foregroundColor(AppColors.danger)
@@ -51,10 +53,17 @@ struct FeedView: View {
                     } else {
                         ScrollView {
                             LazyVGrid(columns: columns, spacing: AppSpacing.cardGap) {
-                                ForEach(viewModel.screenshots) { screenshot in
+                                ForEach(Array(viewModel.screenshots.enumerated()), id: \.element.id) { index, screenshot in
                                     ScreenshotCard(screenshot: screenshot) {
                                         selectedScreenshot = screenshot
                                     }
+                                    .opacity(cardsAppeared ? 1 : 0)
+                                    .scaleEffect(cardsAppeared ? 1 : 0.95)
+                                    .animation(
+                                        .spring(response: 0.4, dampingFraction: 0.8)
+                                            .delay(Double(index) * 0.05),
+                                        value: cardsAppeared
+                                    )
                                 }
                             }
                             .padding(.horizontal, AppSpacing.lg)
@@ -75,11 +84,20 @@ struct FeedView: View {
             DetailSheet(screenshot: screenshot)
         }
         .task {
+            viewModel.isDemoMode = isDemoMode
             await viewModel.loadScreenshots()
-            await viewModel.subscribeToRealtime()
+            if !isDemoMode {
+                await viewModel.subscribeToRealtime()
+            }
+            // Trigger staggered entrance
+            withAnimation {
+                cardsAppeared = true
+            }
         }
         .onDisappear {
-            viewModel.unsubscribe()
+            if !isDemoMode {
+                viewModel.unsubscribe()
+            }
         }
     }
 
@@ -92,7 +110,7 @@ struct FeedView: View {
                 .foregroundStyle(AppColors.accentGradient)
 
             VStack(spacing: AppSpacing.sm) {
-                Text("Take a screenshot\nanywhere \u{2014} we'll\nhandle the rest")
+                Text("Take a screenshot\nanywhere — we'll\nhandle the rest")
                     .font(AppTypography.title2)
                     .foregroundColor(AppColors.textPrimary)
                     .multilineTextAlignment(.center)

@@ -1,0 +1,23 @@
+{
+  "<project-root>/Reshot/Reshot/Models/Automation.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Automation.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Automation.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Automation.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Automation.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Automation.swiftdeps"
+  },
+  "<project-root>/Reshot/Reshot/Models/Collection.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Collection.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Collection.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Collection.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Collection.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Collection.swiftdeps"
+  },
+  "<project-root>/Reshot/Reshot/Models/Screenshot.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Screenshot.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Screenshot.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Screenshot.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Screenshot.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Screenshot.swiftdeps"
+  }
+}

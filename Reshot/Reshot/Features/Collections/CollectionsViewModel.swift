@@ -5,9 +5,18 @@ import Supabase
 final class CollectionsViewModel: ObservableObject {
     @Published var collections: [ScreenshotCollection] = []
     @Published var isLoading = false
+    
+    var isDemoMode = false
 
     func loadCollections() async {
         isLoading = true
+        
+        if isDemoMode {
+            collections = DemoDataProvider.shared.collections
+            isLoading = false
+            return
+        }
+        
         do {
             let userId = try await SupabaseManager.shared.client.auth.session.user.id
             collections = try await SupabaseManager.shared.client

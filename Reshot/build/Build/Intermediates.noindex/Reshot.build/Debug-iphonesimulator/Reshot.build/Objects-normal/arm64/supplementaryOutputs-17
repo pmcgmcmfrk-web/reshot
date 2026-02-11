@@ -1,0 +1,23 @@
+{
+  "<project-root>/Reshot/Reshot/Components/CategoryBadge.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/CategoryBadge.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/CategoryBadge.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/CategoryBadge.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/CategoryBadge.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/CategoryBadge.swiftdeps"
+  },
+  "<project-root>/Reshot/Reshot/Components/ShimmerView.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ShimmerView.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ShimmerView.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ShimmerView.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ShimmerView.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ShimmerView.swiftdeps"
+  },
+  "<project-root>/Reshot/Reshot/Components/ThinkingOrb.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ThinkingOrb.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ThinkingOrb.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ThinkingOrb.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ThinkingOrb.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ThinkingOrb.swiftdeps"
+  }
+}

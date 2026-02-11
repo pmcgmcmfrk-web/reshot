@@ -1,0 +1,40 @@
+{
+  "source": "<project-root>/Reshot/Reshot/Features/Ask/AskView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Ask",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 114
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ask anything about\nyour screenshots",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 22
+        }
+      },
+      {
+        "comment": "",
+        "key": "Thinking...",
+        "location": {
+          "startingColumn": 50,
+          "startingLine": 54
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ask about your screenshots...",
+        "location": {
+          "startingColumn": 35,
+          "startingLine": 82
+        }
+      }
+    ]
+  },
+  "version": 1
+}

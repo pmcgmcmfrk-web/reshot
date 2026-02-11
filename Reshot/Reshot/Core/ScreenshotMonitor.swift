@@ -17,9 +17,9 @@ final class ScreenshotMonitor: NSObject, ObservableObject {
                     PHPhotoLibrary.shared().register(self!)
                     self?.checkForNewScreenshots()
                 case .denied, .restricted:
-                    self?.errorMessage = "Photo access denied. Enable in Settings."
+                    self?.errorMessage = "Photo access is needed to detect screenshots. You can enable it in Settings."
                 case .notDetermined:
-                    self?.errorMessage = "Photo access not determined."
+                    break
                 @unknown default:
                     break
                 }
@@ -109,8 +109,15 @@ final class ScreenshotMonitor: NSObject, ObservableObject {
                 isProcessing = false
             } catch {
                 print("Screenshot processing error: \(error)")
-                errorMessage = "Processing failed: \(error.localizedDescription)"
+                errorMessage = "Couldn't analyze this screenshot. Please try again."
                 isProcessing = false
+                // Auto-dismiss error after 5 seconds
+                Task {
+                    try? await Task.sleep(nanoseconds: 5_000_000_000)
+                    if self.errorMessage != nil {
+                        self.errorMessage = nil
+                    }
+                }
             }
         }
     }

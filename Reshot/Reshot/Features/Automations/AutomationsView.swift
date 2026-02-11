@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AutomationsView: View {
     @StateObject private var viewModel = AutomationsViewModel()
+    @Environment(\.isDemoMode) private var isDemoMode
     @State private var selectedTab = 0
 
     var body: some View {
@@ -10,11 +11,9 @@ struct AutomationsView: View {
                 AppColors.background.ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    // Active / Triggered / History toggle
                     Picker("", selection: $selectedTab) {
                         Text("Active").tag(0)
-                        Text("Triggered").tag(1)
-                        Text("Paused").tag(2)
+                        Text("History").tag(1)
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, AppSpacing.lg)
@@ -32,23 +31,11 @@ struct AutomationsView: View {
                                 .multilineTextAlignment(.center)
                         }
                         Spacer()
-                    } else if filteredAutomations.isEmpty && !viewModel.isLoading {
-                        Spacer()
-                        VStack(spacing: AppSpacing.md) {
-                            Image(systemName: emptyIconForTab)
-                                .font(.system(size: 36))
-                                .foregroundColor(AppColors.textTertiary)
-                            Text(emptyTextForTab)
-                                .font(AppTypography.body)
-                                .foregroundColor(AppColors.textSecondary)
-                                .multilineTextAlignment(.center)
-                        }
-                        Spacer()
                     } else {
                         ScrollView {
                             LazyVStack(spacing: AppSpacing.cardGap) {
                                 ForEach(filteredAutomations) { automation in
-                                    AutomationCard(automation: automation) {
+                                    AutomationCard(automation: automation, isDemoMode: isDemoMode) {
                                         Task { await viewModel.toggleAutomation(automation) }
                                     }
                                     .padding(.horizontal, AppSpacing.lg)
@@ -58,56 +45,32 @@ struct AutomationsView: View {
                         }
                     }
                 }
-
-                if viewModel.isLoading {
-                    ProgressView()
-                }
             }
             .navigationTitle("Automations")
-            .refreshable {
-                await viewModel.loadAutomations()
-            }
         }
         .task {
+            viewModel.isDemoMode = isDemoMode
             await viewModel.loadAutomations()
         }
     }
 
     private var filteredAutomations: [Automation] {
-        switch selectedTab {
-        case 0: return viewModel.automations.filter { $0.status == "active" }
-        case 1: return viewModel.automations.filter { $0.status == "triggered" }
-        case 2: return viewModel.automations.filter { $0.status == "paused" }
-        default: return viewModel.automations
-        }
-    }
-
-    private var emptyIconForTab: String {
-        switch selectedTab {
-        case 0: return "bolt.slash"
-        case 1: return "bell.slash"
-        case 2: return "pause.circle"
-        default: return "tray"
-        }
-    }
-
-    private var emptyTextForTab: String {
-        switch selectedTab {
-        case 0: return "No active automations"
-        case 1: return "No triggered automations yet"
-        case 2: return "No paused automations"
-        default: return "Nothing here"
+        if selectedTab == 0 {
+            return viewModel.automations.filter { $0.status == "active" }
+        } else {
+            return viewModel.automations.filter { $0.status != "active" }
         }
     }
 }
 
 struct AutomationCard: View {
     let automation: Automation
+    var isDemoMode: Bool = false
     let onToggle: () -> Void
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
             HStack(spacing: AppSpacing.md) {
                 // Icon
                 Text(iconForType(automation.type))
@@ -116,57 +79,97 @@ struct AutomationCard: View {
 
                 // Info
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    Text(descriptionText)
-                        .font(AppTypography.cardTitle)
-                        .foregroundColor(AppColors.textPrimary)
-                        .lineLimit(2)
-
-                    HStack(spacing: AppSpacing.xs) {
-                        Circle()
-                            .fill(statusColor)
-                            .frame(width: 6, height: 6)
-                        Text(statusLabel)
+                    // Product/screenshot name
+                    if let name = automation.config?["product_name"]?.stringValue {
+                        Text(name)
+                            .font(AppTypography.cardTitle)
+                            .foregroundColor(AppColors.textPrimary)
+                            .lineLimit(1)
+                    } else if isDemoMode {
+                        Text(DemoDataProvider.shared.screenshotTitle(for: automation.screenshotId))
+                            .font(AppTypography.cardTitle)
+                            .foregroundColor(AppColors.textPrimary)
+                            .lineLimit(1)
+                    }
+                    
+                    // Retailer/context
+                    if let retailer = automation.config?["retailer"]?.stringValue {
+                        Text(retailer)
                             .font(AppTypography.caption)
-                            .foregroundColor(statusColor)
-
-                        if let lastChecked = automation.lastCheckedAt {
-                            Text("· Checked \(timeAgo(lastChecked))")
-                                .font(AppTypography.caption)
-                                .foregroundColor(AppColors.textTertiary)
-                        }
+                            .foregroundColor(AppColors.textSecondary)
                     }
                 }
 
                 Spacer()
 
-                // Toggle button
-                if automation.status != "triggered" {
-                    Button(action: onToggle) {
-                        Image(systemName: automation.status == "active" ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.system(size: 24))
-                            .foregroundColor(automation.status == "active" ? AppColors.warning : AppColors.success)
-                    }
+                // Toggle
+                Button(action: onToggle) {
+                    Image(systemName: automation.status == "active" ? "pause.circle.fill" : "play.circle.fill")
+                        .font(.system(size: 24))
+                        .foregroundColor(automation.status == "active" ? AppColors.warning : AppColors.success)
                 }
             }
-
-            // Trigger data banner for triggered automations
-            if automation.status == "triggered", let triggerData = automation.triggerData {
-                if let summary = triggerData["summary"]?.value as? String {
-                    HStack(spacing: AppSpacing.sm) {
-                        Image(systemName: "bell.badge.fill")
-                            .foregroundColor(.orange)
-                            .font(.system(size: 14))
-                        Text(summary)
+            
+            // Automation type & details
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                HStack(spacing: AppSpacing.xs) {
+                    Image(systemName: systemIconForType(automation.type))
+                        .font(.system(size: 12))
+                        .foregroundColor(AppColors.accentPrimary)
+                    Text(labelForType(automation.type))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(AppColors.accentPrimary)
+                }
+                
+                // Price/config details
+                if let price = automation.config?["current_price"]?.stringValue {
+                    HStack(spacing: 4) {
+                        Text("Current: \(price)")
                             .font(AppTypography.caption)
-                            .foregroundColor(AppColors.textPrimary)
-                            .lineLimit(3)
+                            .foregroundColor(AppColors.textSecondary)
+                        Text("·")
+                            .foregroundColor(AppColors.textTertiary)
+                        Text("Target: \(automation.config?["target"]?.stringValue ?? "Any drop")")
+                            .font(AppTypography.caption)
+                            .foregroundColor(AppColors.textSecondary)
                     }
-                    .padding(AppSpacing.sm)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.orange.opacity(0.1))
-                    )
+                }
+                
+                if let date = automation.config?["date"]?.stringValue, automation.type == "reminder" {
+                    Text(date)
+                        .font(AppTypography.caption)
+                        .foregroundColor(AppColors.textSecondary)
+                }
+                
+                // Trigger data (for triggered automations)
+                if automation.status == "triggered", let triggerData = automation.triggerData {
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.down.circle.fill")
+                            .font(.system(size: 12))
+                            .foregroundColor(AppColors.success)
+                        if let drop = triggerData["drop_amount"]?.stringValue,
+                           let newPrice = triggerData["new_price"]?.stringValue {
+                            Text("Price dropped \(drop) → \(newPrice)")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundColor(AppColors.success)
+                        }
+                    }
+                }
+                
+                // Status row
+                HStack(spacing: AppSpacing.xs) {
+                    Circle()
+                        .fill(statusColor)
+                        .frame(width: 6, height: 6)
+                    Text(statusLabel)
+                        .font(AppTypography.caption)
+                        .foregroundColor(AppColors.textSecondary)
+
+                    if let lastChecked = automation.lastCheckedAt {
+                        Text("· Checked \(timeAgo(lastChecked))")
+                            .font(AppTypography.caption)
+                            .foregroundColor(AppColors.textTertiary)
+                    }
                 }
             }
         }
@@ -182,35 +185,24 @@ struct AutomationCard: View {
         .overlay(
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
                 .stroke(
-                    automation.status == "triggered"
-                        ? Color.orange.opacity(0.3)
-                        : (colorScheme == .dark ? AppColors.separator : .clear),
-                    lineWidth: automation.status == "triggered" ? 1 : 0.5
+                    colorScheme == .dark ? AppColors.separator : .clear,
+                    lineWidth: 0.5
                 )
         )
     }
-
-    private var descriptionText: String {
-        // Try to get description from config
-        if let config = automation.config,
-           let desc = config["description"]?.value as? String {
-            return desc
-        }
-        return labelForType(automation.type)
-    }
-
+    
     private var statusColor: Color {
         switch automation.status {
         case "active": return AppColors.success
-        case "triggered": return .orange
-        case "paused": return AppColors.textTertiary
+        case "triggered": return AppColors.success
+        case "paused": return AppColors.warning
         default: return AppColors.textTertiary
         }
     }
-
+    
     private var statusLabel: String {
         switch automation.status {
-        case "active": return "Active"
+        case "active": return "Active · Checking daily"
         case "triggered": return "Triggered!"
         case "paused": return "Paused"
         default: return automation.status.capitalized
@@ -224,21 +216,26 @@ struct AutomationCard: View {
         case "flight_status": return "✈️"
         case "add_calendar": return "📅"
         case "reminder": return "⏰"
-        case "expiry_alert": return "⏳"
-        case "event": return "🎫"
         default: return "⚡"
+        }
+    }
+    
+    private func systemIconForType(_ type: String) -> String {
+        switch type {
+        case "price_watch": return "chart.line.downtrend.xyaxis"
+        case "restock": return "bell.badge"
+        case "reminder": return "clock"
+        default: return "bolt"
         }
     }
 
     private func labelForType(_ type: String) -> String {
         switch type {
-        case "price_watch": return "Price Tracker"
+        case "price_watch": return "Price Drop Watch"
         case "restock": return "Restock Alert"
         case "flight_status": return "Flight Tracker"
         case "add_calendar": return "Calendar Event"
-        case "reminder": return "Reminder"
-        case "expiry_alert": return "Expiry Alert"
-        case "event": return "Event Tracker"
+        case "reminder": return "Flight Reminder"
         default: return type.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }

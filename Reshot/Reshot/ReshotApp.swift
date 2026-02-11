@@ -4,13 +4,18 @@ import Supabase
 @main
 struct ReshotApp: App {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @AppStorage("isDemoMode") private var isDemoMode = true
     @State private var isAuthenticated = false
     @State private var isCheckingAuth = true
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if !hasCompletedOnboarding {
+                if isDemoMode {
+                    // Demo mode — skip auth and onboarding
+                    ContentView()
+                        .environment(\.isDemoMode, true)
+                } else if !hasCompletedOnboarding {
                     OnboardingView()
                 } else if isCheckingAuth {
                     ZStack {
@@ -20,6 +25,7 @@ struct ReshotApp: App {
                     }
                 } else if isAuthenticated {
                     ContentView()
+                        .environment(\.isDemoMode, false)
                 } else {
                     AuthView()
                 }
@@ -28,8 +34,8 @@ struct ReshotApp: App {
                 SupabaseManager.shared.client.handle(url)
             }
             .task {
+                guard !isDemoMode else { return }
                 await checkAuth()
-                // Listen for auth state changes
                 for await (event, _) in SupabaseManager.shared.client.auth.authStateChanges {
                     switch event {
                     case .signedIn:
@@ -52,5 +58,18 @@ struct ReshotApp: App {
             isAuthenticated = false
         }
         isCheckingAuth = false
+    }
+}
+
+// MARK: - Demo Mode Environment Key
+
+private struct DemoModeKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var isDemoMode: Bool {
+        get { self[DemoModeKey.self] }
+        set { self[DemoModeKey.self] = newValue }
     }
 }

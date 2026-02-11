@@ -1,0 +1,128 @@
+{
+  "source": "<project-root>/Reshot/Reshot/Features/Onboarding/OnboardingView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Reshot",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 332
+        }
+      },
+      {
+        "comment": "",
+        "key": "Your screenshots, automated.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 342
+        }
+      },
+      {
+        "comment": "",
+        "key": "Take a screenshot. AI figures out what you want.\nActions happen instantly.",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 357
+        }
+      },
+      {
+        "comment": "",
+        "key": "How It Works",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 411
+        }
+      },
+      {
+        "comment": "",
+        "key": "%lld",
+        "location": {
+          "startingColumn": 18,
+          "startingLine": 523
+        }
+      },
+      {
+        "comment": "",
+        "key": "You're All Set",
+        "location": {
+          "startingColumn": 38,
+          "startingLine": 599
+        }
+      },
+      {
+        "comment": "",
+        "key": "Photo Library Access",
+        "location": {
+          "startingColumn": 57,
+          "startingLine": 599
+        }
+      },
+      {
+        "comment": "",
+        "key": "Reshot will now detect your screenshots automatically.",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 609
+        }
+      },
+      {
+        "comment": "",
+        "key": "Reshot watches for new screenshots to analyze them instantly.",
+        "location": {
+          "startingColumn": 20,
+          "startingLine": 610
+        }
+      },
+      {
+        "comment": "",
+        "key": "Allow Photo Access",
+        "location": {
+          "startingColumn": 34,
+          "startingLine": 663
+        }
+      },
+      {
+        "comment": "",
+        "key": "Access Granted",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 689
+        }
+      },
+      {
+        "comment": "",
+        "key": "Ready to Go",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 789
+        }
+      },
+      {
+        "comment": "",
+        "key": "Take a screenshot of anything.\nReshot handles the rest.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 793
+        }
+      },
+      {
+        "comment": "",
+        "key": "Get Started",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 806
+        }
+      },
+      {
+        "comment": "",
+        "key": "Skip",
+        "location": {
+          "startingColumn": 24,
+          "startingLine": 864
+        }
+      }
+    ]
+  },
+  "version": 1
+}
