@@ -1,0 +1,272 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+// ── Types ──────────────────────────────────────────────────────────────────
+
+interface AutomationRow {
+  id: string;
+  user_id: string;
+  screenshot_id: string;
+  type: string;
+  status: string;
+  config: Record<string, unknown>;
+  last_checked_at: string | null;
+  created_at: string;
+}
+
+interface ScreenshotRow {
+  id: string;
+  title: string;
+  category: string;
+  summary: string;
+  extracted_data: Record<string, unknown>;
+  source_url: string | null;
+}
+
+interface CheckResult {
+  triggered: boolean;
+  summary: string;
+  details: Record<string, unknown>;
+}
+
+// ── Gemini check with Google Search grounding ──────────────────────────────
+
+async function checkAutomation(
+  automation: AutomationRow,
+  screenshot: ScreenshotRow
+): Promise<CheckResult> {
+  const prompt = `You are an automation checker for Reshot, a screenshot intelligence app.
+
+AUTOMATION CONFIG:
+- Type: ${automation.type}
+- Config: ${JSON.stringify(automation.config)}
+- Created: ${automation.created_at}
+
+ORIGINAL SCREENSHOT DATA:
+- Title: ${screenshot.title}
+- Category: ${screenshot.category}
+- Summary: ${screenshot.summary}
+- Extracted Data: ${JSON.stringify(screenshot.extracted_data)}
+- Source URL: ${screenshot.source_url || "none"}
+
+YOUR TASK:
+Use Google Search to find CURRENT information and determine if this automation's condition has been met.
+
+For each type, here's what to check:
+- price_watch: Search for the product's current price. Compare against the target price or original price in config.
+- restock: Search whether the product is back in stock.
+- flight_status: Search for the flight's current status (delays, gate changes, cancellations).
+- reminder: Check if the reminder date/time has arrived or is within the next hour.
+- expiry_alert: Check if the expiry date is approaching (within 3 days).
+- event: Check if the event is tomorrow or has updates.
+- For any other type: Use your best judgment based on the config description.
+
+Return ONLY valid JSON (no markdown fences):
+{
+  "triggered": true/false,
+  "summary": "Brief human-readable explanation of what you found",
+  "details": {
+    "current_value": "what you found now (e.g. current price, flight status)",
+    "original_value": "what it was before (from screenshot data)",
+    "change_description": "what changed",
+    "source_url": "URL where you found the info",
+    "confidence": 0.0-1.0
+  }
+}`;
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: {
+          temperature: 0.1,
+          maxOutputTokens: 1024,
+        },
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    const errBody = await response.text();
+    throw new Error(`Gemini API error ${response.status}: ${errBody}`);
+  }
+
+  const result = await response.json();
+  const candidate = result.candidates?.[0];
+
+  let responseText = "";
+  for (const part of candidate?.content?.parts || []) {
+    if (part.text) responseText += part.text;
+  }
+
+  const cleanJson = responseText
+    .replace(/```json\n?/g, "")
+    .replace(/```\n?/g, "")
+    .trim();
+
+  const jsonMatch = cleanJson.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    throw new Error("No JSON found in Gemini response");
+  }
+
+  return JSON.parse(jsonMatch[0]) as CheckResult;
+}
+
+// ── Main handler ───────────────────────────────────────────────────────────
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", {
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers":
+          "authorization, x-client-info, apikey, content-type",
+      },
+    });
+  }
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+  // This function can be called via cron (no auth) or manually (with auth)
+  // For cron invocations, we use service role key and process all users
+  // For manual invocations, we can optionally filter by user
+  let filterUserId: string | null = null;
+
+  const authHeader = req.headers.get("Authorization");
+  if (authHeader) {
+    try {
+      const body = await req.json().catch(() => ({}));
+      filterUserId = (body as Record<string, string>).user_id || null;
+    } catch {
+      // no body is fine
+    }
+  }
+
+  // Fetch all active automations (optionally filtered by user)
+  let query = supabase
+    .from("automations")
+    .select("*")
+    .eq("status", "active");
+
+  if (filterUserId) {
+    query = query.eq("user_id", filterUserId);
+  }
+
+  const { data: automations, error: fetchError } = await query;
+
+  if (fetchError) {
+    return new Response(JSON.stringify({ error: fetchError.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  if (!automations || automations.length === 0) {
+    return new Response(
+      JSON.stringify({ message: "No active automations", processed: 0 }),
+      { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } }
+    );
+  }
+
+  // Fetch all related screenshots in one query
+  const screenshotIds = [...new Set(automations.map((a: AutomationRow) => a.screenshot_id))];
+  const { data: screenshots } = await supabase
+    .from("screenshots")
+    .select("id, title, category, summary, extracted_data, source_url")
+    .in("id", screenshotIds);
+
+  const screenshotMap = new Map<string, ScreenshotRow>();
+  for (const s of screenshots || []) {
+    screenshotMap.set(s.id, s as ScreenshotRow);
+  }
+
+  // Process each automation
+  const results: Array<{ id: string; type: string; triggered: boolean; summary: string; error?: string }> = [];
+
+  for (const automation of automations as AutomationRow[]) {
+    const screenshot = screenshotMap.get(automation.screenshot_id);
+    if (!screenshot) {
+      results.push({
+        id: automation.id,
+        type: automation.type,
+        triggered: false,
+        summary: "Screenshot not found",
+        error: "missing_screenshot",
+      });
+      continue;
+    }
+
+    try {
+      const checkResult = await checkAutomation(automation, screenshot);
+
+      if (checkResult.triggered) {
+        // Update automation as triggered
+        await supabase
+          .from("automations")
+          .update({
+            status: "triggered",
+            triggered_at: new Date().toISOString(),
+            last_checked_at: new Date().toISOString(),
+            trigger_data: {
+              summary: checkResult.summary,
+              ...checkResult.details,
+              checked_at: new Date().toISOString(),
+            },
+          })
+          .eq("id", automation.id);
+      } else {
+        // Just update last_checked_at
+        await supabase
+          .from("automations")
+          .update({ last_checked_at: new Date().toISOString() })
+          .eq("id", automation.id);
+      }
+
+      results.push({
+        id: automation.id,
+        type: automation.type,
+        triggered: checkResult.triggered,
+        summary: checkResult.summary,
+      });
+    } catch (error) {
+      // Update last_checked_at even on error
+      await supabase
+        .from("automations")
+        .update({ last_checked_at: new Date().toISOString() })
+        .eq("id", automation.id);
+
+      results.push({
+        id: automation.id,
+        type: automation.type,
+        triggered: false,
+        summary: `Error: ${String(error)}`,
+        error: String(error),
+      });
+    }
+  }
+
+  const triggered = results.filter((r) => r.triggered).length;
+
+  return new Response(
+    JSON.stringify({
+      processed: results.length,
+      triggered,
+      results,
+    }),
+    {
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+      },
+    }
+  );
+});

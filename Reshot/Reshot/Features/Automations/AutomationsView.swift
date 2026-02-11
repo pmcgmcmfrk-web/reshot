@@ -10,10 +10,11 @@ struct AutomationsView: View {
                 AppColors.background.ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    // Active / History toggle
+                    // Active / Triggered / History toggle
                     Picker("", selection: $selectedTab) {
                         Text("Active").tag(0)
-                        Text("History").tag(1)
+                        Text("Triggered").tag(1)
+                        Text("Paused").tag(2)
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, AppSpacing.lg)
@@ -26,6 +27,18 @@ struct AutomationsView: View {
                                 .font(.system(size: 48))
                                 .foregroundColor(AppColors.textTertiary)
                             Text("No automations yet.\nTap an action on any screenshot to create one.")
+                                .font(AppTypography.body)
+                                .foregroundColor(AppColors.textSecondary)
+                                .multilineTextAlignment(.center)
+                        }
+                        Spacer()
+                    } else if filteredAutomations.isEmpty && !viewModel.isLoading {
+                        Spacer()
+                        VStack(spacing: AppSpacing.md) {
+                            Image(systemName: emptyIconForTab)
+                                .font(.system(size: 36))
+                                .foregroundColor(AppColors.textTertiary)
+                            Text(emptyTextForTab)
                                 .font(AppTypography.body)
                                 .foregroundColor(AppColors.textSecondary)
                                 .multilineTextAlignment(.center)
@@ -45,8 +58,15 @@ struct AutomationsView: View {
                         }
                     }
                 }
+
+                if viewModel.isLoading {
+                    ProgressView()
+                }
             }
             .navigationTitle("Automations")
+            .refreshable {
+                await viewModel.loadAutomations()
+            }
         }
         .task {
             await viewModel.loadAutomations()
@@ -54,10 +74,29 @@ struct AutomationsView: View {
     }
 
     private var filteredAutomations: [Automation] {
-        if selectedTab == 0 {
-            return viewModel.automations.filter { $0.status == "active" }
-        } else {
-            return viewModel.automations.filter { $0.status != "active" }
+        switch selectedTab {
+        case 0: return viewModel.automations.filter { $0.status == "active" }
+        case 1: return viewModel.automations.filter { $0.status == "triggered" }
+        case 2: return viewModel.automations.filter { $0.status == "paused" }
+        default: return viewModel.automations
+        }
+    }
+
+    private var emptyIconForTab: String {
+        switch selectedTab {
+        case 0: return "bolt.slash"
+        case 1: return "bell.slash"
+        case 2: return "pause.circle"
+        default: return "tray"
+        }
+    }
+
+    private var emptyTextForTab: String {
+        switch selectedTab {
+        case 0: return "No active automations"
+        case 1: return "No triggered automations yet"
+        case 2: return "No paused automations"
+        default: return "Nothing here"
         }
     }
 }
@@ -68,41 +107,67 @@ struct AutomationCard: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        HStack(spacing: AppSpacing.md) {
-            // Icon
-            Text(iconForType(automation.type))
-                .font(.system(size: 28))
-                .frame(width: 44, height: 44)
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            HStack(spacing: AppSpacing.md) {
+                // Icon
+                Text(iconForType(automation.type))
+                    .font(.system(size: 28))
+                    .frame(width: 44, height: 44)
 
-            // Info
-            VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                Text(labelForType(automation.type))
-                    .font(AppTypography.cardTitle)
-                    .foregroundColor(AppColors.textPrimary)
+                // Info
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                    Text(descriptionText)
+                        .font(AppTypography.cardTitle)
+                        .foregroundColor(AppColors.textPrimary)
+                        .lineLimit(2)
 
-                HStack(spacing: AppSpacing.xs) {
-                    Circle()
-                        .fill(automation.status == "active" ? AppColors.success : AppColors.textTertiary)
-                        .frame(width: 6, height: 6)
-                    Text(automation.status.capitalized)
-                        .font(AppTypography.caption)
-                        .foregroundColor(AppColors.textSecondary)
-
-                    if let lastChecked = automation.lastCheckedAt {
-                        Text("\u{00B7} Checked \(timeAgo(lastChecked))")
+                    HStack(spacing: AppSpacing.xs) {
+                        Circle()
+                            .fill(statusColor)
+                            .frame(width: 6, height: 6)
+                        Text(statusLabel)
                             .font(AppTypography.caption)
-                            .foregroundColor(AppColors.textTertiary)
+                            .foregroundColor(statusColor)
+
+                        if let lastChecked = automation.lastCheckedAt {
+                            Text("· Checked \(timeAgo(lastChecked))")
+                                .font(AppTypography.caption)
+                                .foregroundColor(AppColors.textTertiary)
+                        }
+                    }
+                }
+
+                Spacer()
+
+                // Toggle button
+                if automation.status != "triggered" {
+                    Button(action: onToggle) {
+                        Image(systemName: automation.status == "active" ? "pause.circle.fill" : "play.circle.fill")
+                            .font(.system(size: 24))
+                            .foregroundColor(automation.status == "active" ? AppColors.warning : AppColors.success)
                     }
                 }
             }
 
-            Spacer()
-
-            // Toggle
-            Button(action: onToggle) {
-                Image(systemName: automation.status == "active" ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.system(size: 24))
-                    .foregroundColor(automation.status == "active" ? AppColors.warning : AppColors.success)
+            // Trigger data banner for triggered automations
+            if automation.status == "triggered", let triggerData = automation.triggerData {
+                if let summary = triggerData["summary"]?.value as? String {
+                    HStack(spacing: AppSpacing.sm) {
+                        Image(systemName: "bell.badge.fill")
+                            .foregroundColor(.orange)
+                            .font(.system(size: 14))
+                        Text(summary)
+                            .font(AppTypography.caption)
+                            .foregroundColor(AppColors.textPrimary)
+                            .lineLimit(3)
+                    }
+                    .padding(AppSpacing.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.orange.opacity(0.1))
+                    )
+                }
             }
         }
         .padding(AppSpacing.cardPadding)
@@ -117,20 +182,51 @@ struct AutomationCard: View {
         .overlay(
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
                 .stroke(
-                    colorScheme == .dark ? AppColors.separator : .clear,
-                    lineWidth: 0.5
+                    automation.status == "triggered"
+                        ? Color.orange.opacity(0.3)
+                        : (colorScheme == .dark ? AppColors.separator : .clear),
+                    lineWidth: automation.status == "triggered" ? 1 : 0.5
                 )
         )
     }
 
+    private var descriptionText: String {
+        // Try to get description from config
+        if let config = automation.config,
+           let desc = config["description"]?.value as? String {
+            return desc
+        }
+        return labelForType(automation.type)
+    }
+
+    private var statusColor: Color {
+        switch automation.status {
+        case "active": return AppColors.success
+        case "triggered": return .orange
+        case "paused": return AppColors.textTertiary
+        default: return AppColors.textTertiary
+        }
+    }
+
+    private var statusLabel: String {
+        switch automation.status {
+        case "active": return "Active"
+        case "triggered": return "Triggered!"
+        case "paused": return "Paused"
+        default: return automation.status.capitalized
+        }
+    }
+
     private func iconForType(_ type: String) -> String {
         switch type {
-        case "price_watch": return "\u{1F4B0}"
-        case "restock": return "\u{1F514}"
-        case "flight_status": return "\u{2708}\u{FE0F}"
-        case "add_calendar": return "\u{1F4C5}"
-        case "reminder": return "\u{23F0}"
-        default: return "\u{26A1}"
+        case "price_watch": return "💰"
+        case "restock": return "🔔"
+        case "flight_status": return "✈️"
+        case "add_calendar": return "📅"
+        case "reminder": return "⏰"
+        case "expiry_alert": return "⏳"
+        case "event": return "🎫"
+        default: return "⚡"
         }
     }
 
@@ -141,6 +237,8 @@ struct AutomationCard: View {
         case "flight_status": return "Flight Tracker"
         case "add_calendar": return "Calendar Event"
         case "reminder": return "Reminder"
+        case "expiry_alert": return "Expiry Alert"
+        case "event": return "Event Tracker"
         default: return type.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }
