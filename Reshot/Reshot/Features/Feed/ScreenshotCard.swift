@@ -3,24 +3,22 @@ import SwiftUI
 struct ScreenshotCard: View {
     let screenshot: Screenshot
     var onTap: () -> Void = {}
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 0) {
-                // Thumbnail
-                if let url = screenshotImageURL {
-                    AsyncImage(url: url) { phase in
-                        switch phase {
-                        case .success(let image):
-                            image.resizable()
-                                .aspectRatio(3/2, contentMode: .fill)
-                                .clipped()
-                        case .failure:
-                            placeholder
-                        default:
-                            placeholder
-                        }
+                // Thumbnail — image-first, natural aspect ratio, max 280pt
+                if screenshot.status == "processing" {
+                    processingImage
+                } else {
+                    StorageImage(path: screenshot.imagePath) {
+                        placeholder
                     }
+                    .aspectRatio(contentMode: .fit)
+                    .frame(maxHeight: 280)
+                    .frame(maxWidth: .infinity)
+                    .clipped()
                     .clipShape(
                         UnevenRoundedRectangle(
                             topLeadingRadius: AppSpacing.smallCornerRadius,
@@ -29,13 +27,11 @@ struct ScreenshotCard: View {
                             topTrailingRadius: AppSpacing.smallCornerRadius
                         )
                     )
-                } else {
-                    placeholder
                 }
 
-                // Content
+                // Info section
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                    // Category + timestamp
+                    // Category badge + timestamp
                     HStack {
                         if let category = screenshot.category {
                             CategoryBadge(category: category)
@@ -43,19 +39,19 @@ struct ScreenshotCard: View {
                         Spacer()
                         Text(timeAgo(screenshot.createdAt))
                             .font(AppTypography.caption)
-                            .foregroundColor(AppColors.textSecondary)
+                            .foregroundColor(AppColors.textTertiary)
                     }
 
                     // Title
                     if screenshot.status == "processing" {
-                        ShimmerView()
-                            .frame(height: 20)
-                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                        Text("Analyzing...")
+                            .font(AppTypography.cardTitle)
+                            .foregroundColor(AppColors.textSecondary)
                     } else {
-                        Text(screenshot.title ?? "Analyzing...")
+                        Text(screenshot.title ?? "Screenshot")
                             .font(AppTypography.cardTitle)
                             .foregroundColor(AppColors.textPrimary)
-                            .lineLimit(1)
+                            .lineLimit(2)
                     }
 
                     // Subtitle
@@ -75,26 +71,57 @@ struct ScreenshotCard: View {
         .buttonStyle(.plain)
         .background(
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .fill(AppColors.bgSurface.opacity(0.6))
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                .fill(AppColors.cardBackground)
+        )
+        .shadow(
+            color: colorScheme == .dark ? .clear : .black.opacity(0.08),
+            radius: 8, y: 2
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                .stroke(
+                    colorScheme == .dark ? AppColors.separator : .clear,
+                    lineWidth: 0.5
                 )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: AppSpacing.cornerRadius))
+    }
+
+    // MARK: - Processing State
+
+    private var processingImage: some View {
+        ZStack {
+            StorageImage(path: screenshot.imagePath) {
+                placeholder
+            }
+            .aspectRatio(contentMode: .fit)
+            .frame(maxHeight: 280)
+            .frame(maxWidth: .infinity)
+            .blur(radius: 6)
+
+            ShimmerView()
+                .opacity(0.6)
+        }
+        .clipped()
+        .clipShape(
+            UnevenRoundedRectangle(
+                topLeadingRadius: AppSpacing.smallCornerRadius,
+                bottomLeadingRadius: 0,
+                bottomTrailingRadius: 0,
+                topTrailingRadius: AppSpacing.smallCornerRadius
+            )
         )
     }
 
-    private var screenshotImageURL: URL? {
-        let path = screenshot.imagePath
-        return Config.supabaseURL
-            .appendingPathComponent("storage/v1/object/public/screenshots")
-            .appendingPathComponent(path)
-    }
+    // MARK: - Placeholder
 
     private var placeholder: some View {
         Rectangle()
-            .fill(AppColors.bgSurfaceHover)
-            .aspectRatio(3/2, contentMode: .fill)
+            .fill(AppColors.backgroundSecondary)
+            .aspectRatio(3/4, contentMode: .fit)
     }
+
+    // MARK: - Helpers
 
     private func extractSubtitle(data: [String: AnyCodable]?, category: String?) -> String {
         guard let data else { return "" }
@@ -106,7 +133,7 @@ struct ScreenshotCard: View {
         case "flight":
             let airline = data["airline"]?.stringValue ?? ""
             let route = [data["departure"]?.stringValue, data["arrival"]?.stringValue]
-                .compactMap { $0 }.joined(separator: " -> ")
+                .compactMap { $0 }.joined(separator: " \u{2192} ")
             return [airline, route].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
         case "article":
             return data["publication"]?.stringValue ?? data["author"]?.stringValue ?? ""

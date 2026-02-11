@@ -6,10 +6,10 @@ struct ShimmerView: View {
     var body: some View {
         LinearGradient(
             colors: [
-                AppColors.bgSurface,
+                AppColors.backgroundSecondary,
                 AppColors.accentPrimary.opacity(0.3),
                 AppColors.accentSecondary.opacity(0.3),
-                AppColors.bgSurface
+                AppColors.backgroundSecondary
             ],
             startPoint: .init(x: phase - 1, y: 0.5),
             endPoint: .init(x: phase, y: 0.5)

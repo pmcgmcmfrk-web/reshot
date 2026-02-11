@@ -21,11 +21,7 @@ struct ExtractedDataView: View {
         .padding(AppSpacing.cardPadding)
         .background(
             RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                .fill(AppColors.bgSurface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
-                )
+                .fill(AppColors.backgroundTertiary)
         )
     }
 

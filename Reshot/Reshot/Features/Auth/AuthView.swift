@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AuthView: View {
     @StateObject private var viewModel = AuthViewModel()
+    @Environment(\.colorScheme) private var colorScheme
 
     // Entrance animations
     @State private var logoVisible = false
@@ -9,35 +10,22 @@ struct AuthView: View {
     @State private var formVisible = false
     @State private var socialVisible = false
 
-    // Animated background
-    @State private var gradientPhase: CGFloat = 0
-
     var body: some View {
         ZStack {
-            // Animated gradient background
-            animatedBackground
-                .ignoresSafeArea()
+            // Background
+            AppColors.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 Spacer()
 
                 // Logo section
                 VStack(spacing: AppSpacing.md) {
-                    // Animated icon with glow
-                    ZStack {
-                        // Glow layer
-                        Image(systemName: "camera.viewfinder")
-                            .font(.system(size: 72, weight: .light))
-                            .foregroundStyle(AppColors.accentGradient)
-                            .blur(radius: 20)
-                            .opacity(logoVisible ? 0.6 : 0)
-
-                        Image(systemName: "camera.viewfinder")
-                            .font(.system(size: 72, weight: .light))
-                            .foregroundStyle(AppColors.accentGradient)
-                    }
-                    .scaleEffect(logoVisible ? 1 : 0.5)
-                    .opacity(logoVisible ? 1 : 0)
+                    // Animated icon
+                    Image(systemName: "camera.viewfinder")
+                        .font(.system(size: 72, weight: .light))
+                        .foregroundStyle(AppColors.accentGradient)
+                        .scaleEffect(logoVisible ? 1 : 0.5)
+                        .opacity(logoVisible ? 1 : 0)
 
                     Text("Reshot")
                         .font(.system(size: 40, weight: .bold, design: .rounded))
@@ -69,16 +57,12 @@ struct AuthView: View {
                                 Text("Continue with Apple")
                                     .font(AppTypography.button)
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(colorScheme == .dark ? .white : .white)
                             .frame(maxWidth: .infinity)
                             .padding(AppSpacing.cardPadding)
                             .background(
                                 RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                                    .fill(Color.white.opacity(0.12))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                                            .stroke(Color.white.opacity(0.15), lineWidth: 1)
-                                    )
+                                    .fill(Color.black)
                             )
                         }
 
@@ -87,10 +71,8 @@ struct AuthView: View {
                             Task { await viewModel.signInWithGoogle() }
                         } label: {
                             HStack(spacing: AppSpacing.sm) {
-                                // Google "G" icon
                                 Text("G")
                                     .font(.system(size: 18, weight: .bold))
-                                    .foregroundColor(.white)
                                 Text("Continue with Google")
                                     .font(AppTypography.button)
                             }
@@ -99,11 +81,7 @@ struct AuthView: View {
                             .padding(AppSpacing.cardPadding)
                             .background(
                                 RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                                    .fill(Color.white.opacity(0.08))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                                            .stroke(Color.white.opacity(0.1), lineWidth: 1)
-                                    )
+                                    .fill(AppColors.backgroundSecondary)
                             )
                         }
                     }
@@ -113,13 +91,13 @@ struct AuthView: View {
                     // Divider
                     HStack {
                         Rectangle()
-                            .fill(AppColors.textDisabled)
+                            .fill(AppColors.separator)
                             .frame(height: 0.5)
                         Text("or")
                             .font(AppTypography.caption)
-                            .foregroundColor(AppColors.textDisabled)
+                            .foregroundColor(AppColors.textTertiary)
                         Rectangle()
-                            .fill(AppColors.textDisabled)
+                            .fill(AppColors.separator)
                             .frame(height: 0.5)
                     }
                     .opacity(formVisible ? 1 : 0)
@@ -135,11 +113,7 @@ struct AuthView: View {
                             .padding(AppSpacing.cardPadding)
                             .background(
                                 RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                                    .fill(AppColors.bgSurface)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                                            .stroke(Color.white.opacity(0.06), lineWidth: 1)
-                                    )
+                                    .fill(AppColors.backgroundSecondary)
                             )
 
                         SecureField("Password", text: $viewModel.password)
@@ -149,11 +123,7 @@ struct AuthView: View {
                             .padding(AppSpacing.cardPadding)
                             .background(
                                 RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                                    .fill(AppColors.bgSurface)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                                            .stroke(Color.white.opacity(0.06), lineWidth: 1)
-                                    )
+                                    .fill(AppColors.backgroundSecondary)
                             )
                     }
                     .opacity(formVisible ? 1 : 0)
@@ -217,51 +187,6 @@ struct AuthView: View {
             runEntranceAnimation()
         }
     }
-
-    // MARK: - Animated Background
-
-    private var animatedBackground: some View {
-        TimelineView(.animation) { timeline in
-            let time = timeline.date.timeIntervalSinceReferenceDate
-            Canvas { context, size in
-                // Base dark background
-                context.fill(
-                    Path(CGRect(origin: .zero, size: size)),
-                    with: .color(AppColors.bgPrimary)
-                )
-
-                // Animated aurora blobs
-                let blobs: [(Color, CGFloat, CGFloat, CGFloat)] = [
-                    (Color(hex: "7C5CFC"), 0.3, 0.25, 1.0),
-                    (Color(hex: "3B82F6"), 0.7, 0.35, 1.5),
-                    (Color(hex: "14B8A6"), 0.5, 0.65, 2.0),
-                    (Color(hex: "7C5CFC"), 0.2, 0.75, 0.8),
-                ]
-
-                for (color, baseX, baseY, speed) in blobs {
-                    let x = size.width * (baseX + 0.1 * sin(time * speed * 0.3))
-                    let y = size.height * (baseY + 0.08 * cos(time * speed * 0.4))
-                    let radius = size.width * 0.4
-
-                    context.drawLayer { ctx in
-                        ctx.opacity = 0.15
-                        ctx.addFilter(.blur(radius: radius * 0.6))
-                        ctx.fill(
-                            Path(ellipseIn: CGRect(
-                                x: x - radius / 2,
-                                y: y - radius / 2,
-                                width: radius,
-                                height: radius
-                            )),
-                            with: .color(color)
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Entrance Animation
 
     private func runEntranceAnimation() {
         withAnimation(.spring(response: 0.8, dampingFraction: 0.7).delay(0.2)) {

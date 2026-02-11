@@ -14,7 +14,7 @@ struct ReshotApp: App {
                     OnboardingView()
                 } else if isCheckingAuth {
                     ZStack {
-                        AppColors.bgPrimary.ignoresSafeArea()
+                        AppColors.background.ignoresSafeArea()
                         ProgressView()
                             .tint(AppColors.accentPrimary)
                     }
@@ -24,7 +24,6 @@ struct ReshotApp: App {
                     AuthView()
                 }
             }
-            .preferredColorScheme(.dark)
             .onOpenURL { url in
                 SupabaseManager.shared.client.handle(url)
             }

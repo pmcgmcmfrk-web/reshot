@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CollectionsView: View {
     @StateObject private var viewModel = CollectionsViewModel()
+    @Environment(\.colorScheme) private var colorScheme
 
     private let columns = [
         GridItem(.flexible(), spacing: AppSpacing.cardGap),
@@ -9,32 +10,20 @@ struct CollectionsView: View {
     ]
 
     var body: some View {
-        ZStack {
-            AppColors.bgPrimary.ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                // Header
-                HStack {
-                    Text("Collections")
-                        .font(AppTypography.screenTitle)
-                        .foregroundColor(AppColors.textPrimary)
-                    Spacer()
-                }
-                .padding(.horizontal, AppSpacing.lg)
-                .padding(.top, AppSpacing.sm)
+        NavigationStack {
+            ZStack {
+                AppColors.background.ignoresSafeArea()
 
                 if viewModel.collections.isEmpty && !viewModel.isLoading {
-                    Spacer()
                     VStack(spacing: AppSpacing.lg) {
                         Image(systemName: "folder")
                             .font(.system(size: 48))
-                            .foregroundColor(AppColors.textDisabled)
+                            .foregroundColor(AppColors.textTertiary)
                         Text("Smart collections appear\nautomatically as you save screenshots")
                             .font(AppTypography.body)
                             .foregroundColor(AppColors.textSecondary)
                             .multilineTextAlignment(.center)
                     }
-                    Spacer()
                 } else {
                     ScrollView {
                         LazyVGrid(columns: columns, spacing: AppSpacing.cardGap) {
@@ -48,6 +37,7 @@ struct CollectionsView: View {
                     }
                 }
             }
+            .navigationTitle("Collections")
         }
         .task {
             await viewModel.loadCollections()
@@ -57,13 +47,16 @@ struct CollectionsView: View {
 
 struct CollectionCard: View {
     let collection: ScreenshotCollection
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: AppSpacing.md) {
             // Icon
             ZStack {
                 RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                    .fill(AppColors.categoryColor(collection.category ?? "other").opacity(0.15))
+                    .fill(AppColors.categoryColor(collection.category ?? "other").opacity(
+                        colorScheme == .dark ? 0.15 : 0.10
+                    ))
                     .frame(height: 80)
 
                 Text(collection.icon ?? "\u{1F4C1}")
@@ -85,10 +78,17 @@ struct CollectionCard: View {
         .padding(AppSpacing.cardPadding)
         .background(
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .fill(AppColors.bgSurface.opacity(0.6))
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                .fill(AppColors.cardBackground)
+        )
+        .shadow(
+            color: colorScheme == .dark ? .clear : .black.opacity(0.06),
+            radius: 6, y: 2
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                .stroke(
+                    colorScheme == .dark ? AppColors.separator : .clear,
+                    lineWidth: 0.5
                 )
         )
     }

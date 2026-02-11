@@ -5,55 +5,48 @@ struct AutomationsView: View {
     @State private var selectedTab = 0
 
     var body: some View {
-        ZStack {
-            AppColors.bgPrimary.ignoresSafeArea()
+        NavigationStack {
+            ZStack {
+                AppColors.background.ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                // Header
-                HStack {
-                    Text("Automations")
-                        .font(AppTypography.screenTitle)
-                        .foregroundColor(AppColors.textPrimary)
-                    Spacer()
-                }
-                .padding(.horizontal, AppSpacing.lg)
-                .padding(.top, AppSpacing.sm)
-
-                // Active / History toggle
-                Picker("", selection: $selectedTab) {
-                    Text("Active").tag(0)
-                    Text("History").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, AppSpacing.lg)
-                .padding(.vertical, AppSpacing.md)
-
-                if viewModel.automations.isEmpty && !viewModel.isLoading {
-                    Spacer()
-                    VStack(spacing: AppSpacing.lg) {
-                        Image(systemName: "bolt.circle")
-                            .font(.system(size: 48))
-                            .foregroundColor(AppColors.textDisabled)
-                        Text("No automations yet.\nTap an action on any screenshot to create one.")
-                            .font(AppTypography.body)
-                            .foregroundColor(AppColors.textSecondary)
-                            .multilineTextAlignment(.center)
+                VStack(spacing: 0) {
+                    // Active / History toggle
+                    Picker("", selection: $selectedTab) {
+                        Text("Active").tag(0)
+                        Text("History").tag(1)
                     }
-                    Spacer()
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: AppSpacing.cardGap) {
-                            ForEach(filteredAutomations) { automation in
-                                AutomationCard(automation: automation) {
-                                    Task { await viewModel.toggleAutomation(automation) }
-                                }
-                                .padding(.horizontal, AppSpacing.lg)
-                            }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, AppSpacing.lg)
+                    .padding(.vertical, AppSpacing.md)
+
+                    if viewModel.automations.isEmpty && !viewModel.isLoading {
+                        Spacer()
+                        VStack(spacing: AppSpacing.lg) {
+                            Image(systemName: "bolt.circle")
+                                .font(.system(size: 48))
+                                .foregroundColor(AppColors.textTertiary)
+                            Text("No automations yet.\nTap an action on any screenshot to create one.")
+                                .font(AppTypography.body)
+                                .foregroundColor(AppColors.textSecondary)
+                                .multilineTextAlignment(.center)
                         }
-                        .padding(.bottom, AppSpacing.xxl)
+                        Spacer()
+                    } else {
+                        ScrollView {
+                            LazyVStack(spacing: AppSpacing.cardGap) {
+                                ForEach(filteredAutomations) { automation in
+                                    AutomationCard(automation: automation) {
+                                        Task { await viewModel.toggleAutomation(automation) }
+                                    }
+                                    .padding(.horizontal, AppSpacing.lg)
+                                }
+                            }
+                            .padding(.bottom, AppSpacing.xxl)
+                        }
                     }
                 }
             }
+            .navigationTitle("Automations")
         }
         .task {
             await viewModel.loadAutomations()
@@ -72,6 +65,7 @@ struct AutomationsView: View {
 struct AutomationCard: View {
     let automation: Automation
     let onToggle: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: AppSpacing.md) {
@@ -88,7 +82,7 @@ struct AutomationCard: View {
 
                 HStack(spacing: AppSpacing.xs) {
                     Circle()
-                        .fill(automation.status == "active" ? AppColors.success : AppColors.textDisabled)
+                        .fill(automation.status == "active" ? AppColors.success : AppColors.textTertiary)
                         .frame(width: 6, height: 6)
                     Text(automation.status.capitalized)
                         .font(AppTypography.caption)
@@ -97,7 +91,7 @@ struct AutomationCard: View {
                     if let lastChecked = automation.lastCheckedAt {
                         Text("\u{00B7} Checked \(timeAgo(lastChecked))")
                             .font(AppTypography.caption)
-                            .foregroundColor(AppColors.textDisabled)
+                            .foregroundColor(AppColors.textTertiary)
                     }
                 }
             }
@@ -114,10 +108,17 @@ struct AutomationCard: View {
         .padding(AppSpacing.cardPadding)
         .background(
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .fill(AppColors.bgSurface.opacity(0.6))
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                .fill(AppColors.cardBackground)
+        )
+        .shadow(
+            color: colorScheme == .dark ? .clear : .black.opacity(0.06),
+            radius: 6, y: 2
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                .stroke(
+                    colorScheme == .dark ? AppColors.separator : .clear,
+                    lineWidth: 0.5
                 )
         )
     }

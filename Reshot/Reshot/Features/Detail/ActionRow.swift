@@ -15,10 +15,13 @@ struct ActionRow: View {
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14))
-                    .foregroundColor(AppColors.textDisabled)
+                    .foregroundColor(AppColors.textTertiary)
             }
             .padding(AppSpacing.cardPadding)
-            .modifier(GlassBackgroundModifier(cornerRadius: AppSpacing.smallCornerRadius))
+            .background(
+                RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
+                    .fill(AppColors.backgroundTertiary)
+            )
         }
         .buttonStyle(.plain)
     }

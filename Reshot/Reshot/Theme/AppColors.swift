@@ -1,44 +1,58 @@
 import SwiftUI
 
 enum AppColors {
-    // Backgrounds
-    static let bgPrimary = Color(hex: "0D0D12")
-    static let bgSurface = Color(hex: "1A1A24")
-    static let bgSurfaceHover = Color(hex: "242435")
+    // MARK: - Backgrounds (system semantic — auto light/dark)
+    static let background = Color(UIColor.systemBackground)
+    static let backgroundSecondary = Color(UIColor.secondarySystemBackground)
+    static let backgroundTertiary = Color(UIColor.tertiarySystemBackground)
+    static let cardBackground = Color(UIColor.secondarySystemGroupedBackground)
 
-    // Accents
-    static let accentPrimary = Color(hex: "7C5CFC")
-    static let accentSecondary = Color(hex: "3B82F6")
+    // MARK: - Text (system semantic — auto light/dark)
+    static let textPrimary = Color(UIColor.label)
+    static let textSecondary = Color(UIColor.secondaryLabel)
+    static let textTertiary = Color(UIColor.tertiaryLabel)
+
+    // MARK: - Separator
+    static let separator = Color(UIColor.separator)
+
+    // MARK: - Accents (asset catalog — light/dark variants defined there)
+    static let accentPrimary = Color("AccentPrimary")
+    static let accentSecondary = Color("AccentSecondary")
     static let accentGradient = LinearGradient(
-        colors: [Color(hex: "7C5CFC"), Color(hex: "3B82F6")],
+        colors: [Color("AccentPrimary"), Color("AccentSecondary")],
         startPoint: .leading,
         endPoint: .trailing
     )
 
-    // Text
-    static let textPrimary = Color(hex: "F0F0F5")
-    static let textSecondary = Color(hex: "8888A0")
-    static let textDisabled = Color(hex: "4A4A5C")
+    // MARK: - Status
+    static let success = Color.green
+    static let warning = Color.orange
+    static let danger = Color.red
 
-    // Status
-    static let success = Color(hex: "34D399")
-    static let warning = Color(hex: "FBBF24")
-    static let danger = Color(hex: "F87171")
-
-    // Category badge tints
+    // MARK: - Category Badge Colors
     static func categoryColor(_ category: String) -> Color {
         switch category.lowercased() {
-        case "product": return Color(hex: "7C5CFC")
-        case "article": return Color(hex: "3B82F6")
-        case "travel", "flight", "hotel": return Color(hex: "14B8A6")
-        case "recipe": return Color(hex: "F59E0B")
-        case "social": return Color(hex: "EC4899")
-        case "event": return Color(hex: "F97316")
-        case "finance", "receipt": return Color(hex: "34D399")
-        default: return Color(hex: "6B7280")
+        case "product", "products":
+            return Color("AccentPrimary")
+        case "article", "articles":
+            return Color("AccentSecondary")
+        case "travel", "flight", "hotel":
+            return Color(hex: "06B6D4")
+        case "recipe", "recipes":
+            return Color(hex: "F59E0B")
+        case "social":
+            return Color(hex: "EC4899")
+        case "event", "events":
+            return Color(hex: "F97316")
+        case "finance", "receipt":
+            return Color(hex: "10B981")
+        default:
+            return Color(hex: "6B7280")
         }
     }
 }
+
+// MARK: - Hex Color Initializer
 
 extension Color {
     init(hex: String) {

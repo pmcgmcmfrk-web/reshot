@@ -1,8 +1,9 @@
 import SwiftUI
 
 struct ThinkingOrb: View {
-    @State private var scale: CGFloat = 0.8
+    @State private var scale: CGFloat = 0.9
     @State private var opacity: Double = 0.5
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Circle()
@@ -10,10 +11,10 @@ struct ThinkingOrb: View {
             .frame(width: 40, height: 40)
             .scaleEffect(scale)
             .opacity(opacity)
-            .blur(radius: 8)
+            .blur(radius: colorScheme == .dark ? 8 : 4)
             .onAppear {
-                withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-                    scale = 1.2
+                withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
+                    scale = 1.1
                     opacity = 1.0
                 }
             }

@@ -2,60 +2,72 @@ import SwiftUI
 
 struct FeedView: View {
     @StateObject private var viewModel = FeedViewModel()
+    @EnvironmentObject private var screenshotMonitor: ScreenshotMonitor
     @State private var selectedScreenshot: Screenshot?
 
-    var body: some View {
-        ZStack {
-            AppColors.bgPrimary.ignoresSafeArea()
+    private let columns = [
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8)
+    ]
 
-            VStack(spacing: 0) {
-                // Top bar
-                HStack {
-                    Text("Reshot")
-                        .font(AppTypography.screenTitle)
-                        .foregroundColor(AppColors.textPrimary)
-                    Spacer()
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                AppColors.background.ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    // Filter chips
+                    FilterChips(selected: $viewModel.selectedCategory)
+                        .padding(.vertical, AppSpacing.sm)
+                        .onChange(of: viewModel.selectedCategory) {
+                            Task { await viewModel.loadScreenshots() }
+                        }
+
+                    // Processing indicator
+                    if screenshotMonitor.isProcessing {
+                        HStack(spacing: AppSpacing.sm) {
+                            ProgressView()
+                                .tint(AppColors.accentPrimary)
+                            Text("Processing screenshot...")
+                                .font(AppTypography.caption)
+                                .foregroundColor(AppColors.textSecondary)
+                        }
+                        .padding(AppSpacing.sm)
+                    }
+
+                    if let error = screenshotMonitor.errorMessage {
+                        Text(error)
+                            .font(AppTypography.caption)
+                            .foregroundColor(AppColors.danger)
+                            .padding(.horizontal, AppSpacing.lg)
+                            .padding(.vertical, AppSpacing.xs)
+                    }
+
+                    // Screenshot feed
+                    if viewModel.screenshots.isEmpty && !viewModel.isLoading {
+                        Spacer()
+                        emptyState
+                        Spacer()
+                    } else {
+                        ScrollView {
+                            LazyVGrid(columns: columns, spacing: AppSpacing.cardGap) {
+                                ForEach(viewModel.screenshots) { screenshot in
+                                    ScreenshotCard(screenshot: screenshot) {
+                                        selectedScreenshot = screenshot
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, AppSpacing.lg)
+                            .padding(.bottom, AppSpacing.xxl)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Reshot")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Image(systemName: "gearshape")
                         .foregroundColor(AppColors.textSecondary)
-                        .font(.system(size: 20))
-                }
-                .padding(.horizontal, AppSpacing.lg)
-                .padding(.top, AppSpacing.sm)
-                .padding(.bottom, AppSpacing.xs)
-                .modifier(GlassHeaderModifier())
-
-                // Filter chips
-                FilterChips(selected: $viewModel.selectedCategory)
-                    .padding(.vertical, AppSpacing.md)
-                    .onChange(of: viewModel.selectedCategory) {
-                        Task { await viewModel.loadScreenshots() }
-                    }
-
-                // Screenshot feed
-                if viewModel.screenshots.isEmpty && !viewModel.isLoading {
-                    Spacer()
-                    VStack(spacing: AppSpacing.lg) {
-                        Image(systemName: "camera.viewfinder")
-                            .font(.system(size: 48))
-                            .foregroundColor(AppColors.textDisabled)
-                        Text("Take a screenshot anywhere \u{2014}\nwe'll handle the rest")
-                            .font(AppTypography.body)
-                            .foregroundColor(AppColors.textSecondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    Spacer()
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: AppSpacing.cardGap) {
-                            ForEach(viewModel.screenshots) { screenshot in
-                                ScreenshotCard(screenshot: screenshot) {
-                                    selectedScreenshot = screenshot
-                                }
-                                .padding(.horizontal, AppSpacing.lg)
-                            }
-                        }
-                        .padding(.bottom, AppSpacing.xxl)
-                    }
                 }
             }
         }
@@ -69,5 +81,28 @@ struct FeedView: View {
         .onDisappear {
             viewModel.unsubscribe()
         }
+    }
+
+    // MARK: - Empty State
+
+    private var emptyState: some View {
+        VStack(spacing: AppSpacing.xl) {
+            Image(systemName: "camera.viewfinder")
+                .font(.system(size: 56, weight: .thin))
+                .foregroundStyle(AppColors.accentGradient)
+
+            VStack(spacing: AppSpacing.sm) {
+                Text("Take a screenshot\nanywhere \u{2014} we'll\nhandle the rest")
+                    .font(AppTypography.title2)
+                    .foregroundColor(AppColors.textPrimary)
+                    .multilineTextAlignment(.center)
+
+                Text("Your screenshots will appear here\nwith AI analysis and actions.")
+                    .font(AppTypography.body)
+                    .foregroundColor(AppColors.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .padding(.horizontal, AppSpacing.xxl)
     }
 }

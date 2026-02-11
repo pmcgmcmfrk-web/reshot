@@ -2,32 +2,25 @@ import SwiftUI
 
 struct CategoryBadge: View {
     let category: String
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var tintColor: Color {
+        AppColors.categoryColor(category)
+    }
+
+    private var bgOpacity: Double {
+        colorScheme == .dark ? 0.15 : 0.10
+    }
 
     var body: some View {
-        if #available(iOS 26, *) {
-            Text(category.capitalized)
-                .font(AppTypography.badge)
-                .foregroundColor(.white)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .glassEffect(
-                    .regular.tint(AppColors.categoryColor(category)),
-                    in: .capsule
-                )
-        } else {
-            Text(category.capitalized)
-                .font(AppTypography.badge)
-                .foregroundColor(.white)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(
-                    Capsule()
-                        .fill(AppColors.categoryColor(category).opacity(0.3))
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(AppColors.categoryColor(category).opacity(0.5), lineWidth: 1)
-                )
-        }
+        Text(category.capitalized)
+            .font(AppTypography.badge)
+            .foregroundColor(tintColor)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(
+                Capsule()
+                    .fill(tintColor.opacity(bgOpacity))
+            )
     }
 }

@@ -12,7 +12,7 @@ struct GlassBackgroundModifier: ViewModifier {
             content
                 .background(
                     RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(AppColors.bgSurface)
+                        .fill(AppColors.backgroundSecondary)
                 )
         }
     }
@@ -38,7 +38,7 @@ struct GlassInputBarModifier: ViewModifier {
                 .glassEffect(.regular, in: .rect(cornerRadius: 0))
         } else {
             content
-                .background(AppColors.bgPrimary)
+                .background(AppColors.background)
         }
     }
 }

@@ -7,7 +7,7 @@ struct ContentView: View {
         TabView {
             FeedView()
                 .tabItem {
-                    Label("Feed", systemImage: "rectangle.stack")
+                    Label("Feed", systemImage: "square.grid.2x2")
                 }
 
             CollectionsView()
@@ -25,17 +25,8 @@ struct ContentView: View {
                     Label("Ask", systemImage: "bubble.left")
                 }
         }
-        .preferredColorScheme(.dark)
         .tint(AppColors.accentPrimary)
         .onAppear {
-            if #unavailable(iOS 26) {
-                let appearance = UITabBarAppearance()
-                appearance.configureWithOpaqueBackground()
-                appearance.backgroundColor = UIColor(AppColors.bgPrimary)
-                UITabBar.appearance().standardAppearance = appearance
-                UITabBar.appearance().scrollEdgeAppearance = appearance
-            }
-
             screenshotMonitor.startMonitoring()
         }
         .environmentObject(screenshotMonitor)

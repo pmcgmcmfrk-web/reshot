@@ -3,110 +3,102 @@ import SwiftUI
 struct DetailSheet: View {
     let screenshot: Screenshot
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        ZStack {
-            AppColors.bgPrimary.ignoresSafeArea()
+        ScrollView {
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                // Drag handle
+                HStack {
+                    Spacer()
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(AppColors.textTertiary)
+                        .frame(width: 40, height: 5)
+                    Spacer()
+                }
+                .padding(.top, AppSpacing.sm)
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                    // Drag handle
+                // Screenshot image — full bleed
+                StorageImage(path: screenshot.imagePath) {
+                    Rectangle()
+                        .fill(AppColors.backgroundSecondary)
+                        .aspectRatio(9.0/16.0, contentMode: ContentMode.fit)
+                }
+                .aspectRatio(contentMode: ContentMode.fit)
+                .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
+
+                // AI Analysis section
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
                     HStack {
-                        Spacer()
-                        RoundedRectangle(cornerRadius: 3)
-                            .fill(AppColors.textDisabled)
-                            .frame(width: 40, height: 5)
-                        Spacer()
-                    }
-                    .padding(.top, AppSpacing.sm)
-
-                    // Screenshot image
-                    if let url = screenshotImageURL {
-                        AsyncImage(url: url) { phase in
-                            if let image = phase.image {
-                                image.resizable()
-                                    .aspectRatio(contentMode: .fit)
-                                    .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
-                            }
+                        if let category = screenshot.category {
+                            CategoryBadge(category: category)
                         }
-                    }
-
-                    // AI Analysis
-                    VStack(alignment: .leading, spacing: AppSpacing.md) {
-                        Text("AI Analysis")
-                            .font(AppTypography.caption)
-                            .foregroundColor(AppColors.textSecondary)
-                            .textCase(.uppercase)
-
-                        HStack {
-                            if let category = screenshot.category {
-                                CategoryBadge(category: category)
-                            }
-                            if let sourceApp = screenshot.sourceApp {
-                                Text(sourceApp)
-                                    .font(AppTypography.caption)
-                                    .foregroundColor(AppColors.textSecondary)
-                            }
-                        }
-
-                        Text(screenshot.title ?? "Unknown")
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundColor(AppColors.textPrimary)
-
-                        if let summary = screenshot.summary {
-                            Text(summary)
-                                .font(AppTypography.body)
+                        if let sourceApp = screenshot.sourceApp {
+                            Text(sourceApp)
+                                .font(AppTypography.caption)
                                 .foregroundColor(AppColors.textSecondary)
                         }
-
-                        if let data = screenshot.extractedData, !data.isEmpty {
-                            ExtractedDataView(data: data)
-                        }
                     }
-                    .padding(AppSpacing.cardPadding)
-                    .modifier(GlassBackgroundModifier(cornerRadius: AppSpacing.cornerRadius))
 
-                    // Suggested Actions
-                    VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                        Text("Suggested Actions")
-                            .font(AppTypography.caption)
+                    Text(screenshot.title ?? "Unknown")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundColor(AppColors.textPrimary)
+
+                    if let summary = screenshot.summary {
+                        Text(summary)
+                            .font(AppTypography.body)
                             .foregroundColor(AppColors.textSecondary)
-                            .textCase(.uppercase)
-
-                        ForEach(suggestedActions, id: \.label) { action in
-                            ActionRow(icon: action.icon, label: action.label) {
-                                handleAction(action)
-                            }
-                        }
                     }
-                    .padding(AppSpacing.cardPadding)
-                    .modifier(GlassBackgroundModifier(cornerRadius: AppSpacing.cornerRadius))
 
-                    // Metadata footer
-                    VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                        Text("Saved \(screenshot.createdAt.formatted())")
-                            .font(AppTypography.caption)
-                            .foregroundColor(AppColors.textDisabled)
-                        if let source = screenshot.sourceApp {
-                            Text("Source: \(source)")
-                                .font(AppTypography.caption)
-                                .foregroundColor(AppColors.textDisabled)
-                        }
+                    // Extracted data
+                    if let data = screenshot.extractedData, !data.isEmpty {
+                        ExtractedDataView(data: data)
                     }
-                    .padding(.top, AppSpacing.lg)
                 }
-                .padding(.horizontal, AppSpacing.lg)
-                .padding(.bottom, AppSpacing.xxl)
+                .padding(AppSpacing.cardPadding)
+                .background(
+                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                        .fill(AppColors.backgroundSecondary)
+                )
+
+                // Suggested Actions
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    Text("Suggested Actions")
+                        .font(AppTypography.caption)
+                        .foregroundColor(AppColors.textSecondary)
+                        .textCase(.uppercase)
+
+                    ForEach(suggestedActions, id: \.label) { action in
+                        ActionRow(icon: action.icon, label: action.label) {
+                            handleAction(action)
+                        }
+                    }
+                }
+                .padding(AppSpacing.cardPadding)
+                .background(
+                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                        .fill(AppColors.backgroundSecondary)
+                )
+
+                // Metadata footer
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                    Text("Saved \(screenshot.createdAt.formatted())")
+                        .font(AppTypography.caption)
+                        .foregroundColor(AppColors.textTertiary)
+                    if let source = screenshot.sourceApp {
+                        Text("Source: \(source)")
+                            .font(AppTypography.caption)
+                            .foregroundColor(AppColors.textTertiary)
+                    }
+                }
+                .padding(.top, AppSpacing.lg)
             }
+            .padding(.horizontal, AppSpacing.lg)
+            .padding(.bottom, AppSpacing.xxl)
         }
+        .background(AppColors.background)
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
-    }
-
-    private var screenshotImageURL: URL? {
-        Config.supabaseURL
-            .appendingPathComponent("storage/v1/object/public/screenshots")
-            .appendingPathComponent(screenshot.imagePath)
     }
 
     private struct SuggestedAction {
