@@ -4,7 +4,8 @@
 iOS native app (Swift/SwiftUI) that auto-detects screenshots, analyzes them with AI, and creates persistent automations from user intent. Hackathon project.
 
 ## Key Documents
-- Design doc: `docs/plans/2026-02-11-reshot-design.md`
+- Design doc V2 (ACTIVE): `docs/plans/2026-02-11-reshot-design-v2.md` — "Clean Intelligence" theme, light+dark auto mode, masonry grid feed
+- Design doc V1 (superseded): `docs/plans/2026-02-11-reshot-design.md`
 - Implementation plan: `docs/plans/2026-02-11-reshot-implementation.md`
 
 ## Tech Stack
@@ -22,7 +23,8 @@ iOS native app (Swift/SwiftUI) that auto-detects screenshots, analyzes them with
 - Use latest Supabase Swift SDK patterns (check Context7 first)
 - Use latest Gemini API (check Context7/WebSearch for `generativelanguage.googleapis.com/v1beta`)
 - Use latest Anthropic SDK patterns (check Context7 for `@anthropic-ai/sdk`)
-- Dark theme only — see design system in design doc
+- Light + Dark auto mode (follow system) — see design V2 doc for colour tokens
+- Use SwiftUI system semantic colors (Color(.systemBackground), etc.) for automatic light/dark support
 - All Supabase interactions go through Edge Functions or Swift SDK — never raw SQL from client
 - RLS is enabled on all tables — respect it
 - Commit frequently with descriptive messages

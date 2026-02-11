@@ -5,15 +5,24 @@ import UIKit
 final class ScreenshotMonitor: NSObject, ObservableObject {
     @Published var latestScreenshot: UIImage?
     @Published var isProcessing = false
+    @Published var errorMessage: String?
 
     private var lastProcessedAssetId: String?
 
     func startMonitoring() {
         PHPhotoLibrary.requestAuthorization(for: .readWrite) { [weak self] status in
-            guard status == .authorized || status == .limited else { return }
-            PHPhotoLibrary.shared().register(self!)
             Task { @MainActor in
-                self?.checkForNewScreenshots()
+                switch status {
+                case .authorized, .limited:
+                    PHPhotoLibrary.shared().register(self!)
+                    self?.checkForNewScreenshots()
+                case .denied, .restricted:
+                    self?.errorMessage = "Photo access denied. Enable in Settings."
+                case .notDetermined:
+                    self?.errorMessage = "Photo access not determined."
+                @unknown default:
+                    break
+                }
             }
         }
     }
@@ -59,13 +68,18 @@ final class ScreenshotMonitor: NSObject, ObservableObject {
 
     private func processScreenshot(image: UIImage, asset: PHAsset) {
         isProcessing = true
+        errorMessage = nil
 
         Task {
             do {
-                guard let imageData = image.jpegData(compressionQuality: 0.8) else { return }
+                guard let imageData = image.jpegData(compressionQuality: 0.8) else {
+                    errorMessage = "Failed to compress image"
+                    isProcessing = false
+                    return
+                }
 
                 let userId = try await SupabaseManager.shared.client.auth.session.user.id
-                let fileName = "\(userId)/\(UUID().uuidString).jpg"
+                let fileName = "\(userId.uuidString.lowercased())/\(UUID().uuidString.lowercased()).jpg"
 
                 // Upload to Supabase Storage
                 try await SupabaseManager.shared.client.storage
@@ -92,14 +106,11 @@ final class ScreenshotMonitor: NSObject, ObservableObject {
                         ))
                     )
 
-                await MainActor.run {
-                    self.isProcessing = false
-                }
+                isProcessing = false
             } catch {
-                print("Error processing screenshot: \(error)")
-                await MainActor.run {
-                    self.isProcessing = false
-                }
+                print("Screenshot processing error: \(error)")
+                errorMessage = "Processing failed: \(error.localizedDescription)"
+                isProcessing = false
             }
         }
     }

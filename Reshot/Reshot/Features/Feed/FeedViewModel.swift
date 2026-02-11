@@ -34,22 +34,24 @@ final class FeedViewModel: ObservableObject {
         do {
             let userId = try await SupabaseManager.shared.client.auth.session.user.id
 
-            let channel = SupabaseManager.shared.client.realtimeV2.channel("screenshots")
+            let channel = SupabaseManager.shared.client.channel("screenshots")
 
             let insertions = channel.postgresChange(
                 InsertAction.self,
+                schema: "public",
                 table: "screenshots",
-                filter: "user_id=eq.\(userId.uuidString)"
+                filter: .eq("user_id", value: userId)
             )
 
             let updates = channel.postgresChange(
                 UpdateAction.self,
+                schema: "public",
                 table: "screenshots",
-                filter: "user_id=eq.\(userId.uuidString)"
+                filter: .eq("user_id", value: userId)
             )
 
             self.realtimeChannel = channel
-            await channel.subscribe()
+            try await channel.subscribeWithError()
 
             Task {
                 for await insertion in insertions {
