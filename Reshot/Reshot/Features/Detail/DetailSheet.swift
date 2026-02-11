@@ -1,10 +1,14 @@
 import SwiftUI
-import UIKit
 
 struct DetailSheet: View {
     let screenshot: Screenshot
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @State private var showWhatsAppToast = false
+
+    private var isDemoImage: Bool {
+        screenshot.imagePath.hasPrefix("demo://")
+    }
 
     var body: some View {
         ScrollView {
@@ -19,14 +23,20 @@ struct DetailSheet: View {
                 }
                 .padding(.top, AppSpacing.sm)
 
-                // Screenshot image — full bleed
-                StorageImage(path: screenshot.imagePath) {
-                    Rectangle()
-                        .fill(AppColors.backgroundSecondary)
-                        .aspectRatio(9.0/16.0, contentMode: ContentMode.fit)
+                // Screenshot image
+                if isDemoImage {
+                    DemoThumbnail(path: screenshot.imagePath)
+                        .frame(height: 280)
+                        .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
+                } else {
+                    StorageImage(path: screenshot.imagePath) {
+                        Rectangle()
+                            .fill(AppColors.backgroundSecondary)
+                            .aspectRatio(9.0/16.0, contentMode: ContentMode.fit)
+                    }
+                    .aspectRatio(contentMode: ContentMode.fit)
+                    .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
                 }
-                .aspectRatio(contentMode: ContentMode.fit)
-                .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
 
                 // AI Analysis section
                 VStack(alignment: .leading, spacing: AppSpacing.md) {
@@ -61,6 +71,14 @@ struct DetailSheet: View {
                     RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
                         .fill(AppColors.backgroundSecondary)
                 )
+
+                // Contact match for flight (demo feature)
+                if screenshot.category == "flight",
+                   let passenger = screenshot.extractedData?["passenger"]?.stringValue {
+                    ContactMatchView(name: passenger) {
+                        showWhatsAppToast = true
+                    }
+                }
 
                 // Suggested Actions
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
@@ -100,6 +118,18 @@ struct DetailSheet: View {
         .background(AppColors.background)
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
+        .overlay(alignment: .bottom) {
+            if showWhatsAppToast {
+                ToastView(message: "✅ Flight details sent to Sarah Mitchell")
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .onAppear {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                            withAnimation { showWhatsAppToast = false }
+                        }
+                    }
+            }
+        }
+        .animation(.spring(response: 0.3), value: showWhatsAppToast)
     }
 
     private struct SuggestedAction {
@@ -112,44 +142,51 @@ struct DetailSheet: View {
         switch screenshot.category {
         case "product":
             return [
-                SuggestedAction(icon: "\u{1F4B0}", label: "Track Price Drop", type: "price_watch"),
-                SuggestedAction(icon: "\u{1F514}", label: "Notify Back in Stock", type: "restock"),
-                SuggestedAction(icon: "\u{1F517}", label: "Open in Safari", type: "open_url"),
-                SuggestedAction(icon: "\u{1F4E4}", label: "Share", type: "share"),
+                SuggestedAction(icon: "📉", label: "Track Price Drop", type: "price_watch"),
+                SuggestedAction(icon: "🔔", label: "Notify Back in Stock", type: "restock"),
+                SuggestedAction(icon: "🔗", label: "Open in Safari", type: "open_url"),
+                SuggestedAction(icon: "📤", label: "Share", type: "share"),
             ]
         case "flight", "travel":
             return [
-                SuggestedAction(icon: "\u{1F4C5}", label: "Add to Calendar", type: "add_calendar"),
-                SuggestedAction(icon: "\u{1F514}", label: "Set Reminder", type: "reminder"),
-                SuggestedAction(icon: "\u{1F4F2}", label: "Forward to Contact", type: "share"),
+                SuggestedAction(icon: "📅", label: "Add to Calendar", type: "add_calendar"),
+                SuggestedAction(icon: "🔔", label: "Set Departure Reminder", type: "reminder"),
+                SuggestedAction(icon: "📲", label: "Forward to Contact", type: "share"),
+                SuggestedAction(icon: "🛫", label: "Check Flight Status", type: "flight_status"),
             ]
         case "article":
             return [
-                SuggestedAction(icon: "\u{1F4DD}", label: "Read Summary", type: "summary"),
-                SuggestedAction(icon: "\u{1F517}", label: "Open Original", type: "open_url"),
-                SuggestedAction(icon: "\u{1F4E4}", label: "Share", type: "share"),
+                SuggestedAction(icon: "📝", label: "Read Summary", type: "summary"),
+                SuggestedAction(icon: "💡", label: "Key Points", type: "key_points"),
+                SuggestedAction(icon: "🔗", label: "Open Original", type: "open_url"),
+                SuggestedAction(icon: "📤", label: "Share", type: "share"),
             ]
         case "recipe":
             return [
-                SuggestedAction(icon: "\u{1F6D2}", label: "Generate Shopping List", type: "shopping_list"),
-                SuggestedAction(icon: "\u{1F4E4}", label: "Share", type: "share"),
+                SuggestedAction(icon: "🛒", label: "Generate Shopping List", type: "shopping_list"),
+                SuggestedAction(icon: "👥", label: "Scale Servings", type: "scale"),
+                SuggestedAction(icon: "📤", label: "Share", type: "share"),
             ]
         case "event":
             return [
-                SuggestedAction(icon: "\u{1F4C5}", label: "Add to Calendar", type: "add_calendar"),
-                SuggestedAction(icon: "\u{1F4CD}", label: "Get Directions", type: "directions"),
-                SuggestedAction(icon: "\u{1F4E4}", label: "Share with Friends", type: "share"),
+                SuggestedAction(icon: "📅", label: "Add to Calendar", type: "add_calendar"),
+                SuggestedAction(icon: "📍", label: "Get Directions", type: "directions"),
+                SuggestedAction(icon: "📤", label: "Share with Friends", type: "share"),
+            ]
+        case "receipt", "finance":
+            return [
+                SuggestedAction(icon: "📊", label: "Add to Expenses", type: "expense"),
+                SuggestedAction(icon: "🔔", label: "Return Deadline Reminder", type: "reminder"),
+                SuggestedAction(icon: "📤", label: "Share", type: "share"),
             ]
         default:
             return [
-                SuggestedAction(icon: "\u{1F4E4}", label: "Share", type: "share"),
+                SuggestedAction(icon: "📤", label: "Share", type: "share"),
             ]
         }
     }
 
     private func handleAction(_ action: SuggestedAction) {
-        let impact = UIImpactFeedbackGenerator(style: .medium)
-        impact.impactOccurred()
         switch action.type {
         case "price_watch", "restock":
             createAutomation(type: action.type)
@@ -182,5 +219,87 @@ struct DetailSheet: View {
                 print("Error creating automation: \(error)")
             }
         }
+    }
+}
+
+// MARK: - Contact Match View
+
+struct ContactMatchView: View {
+    let name: String
+    let onSend: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            HStack(spacing: AppSpacing.md) {
+                // Avatar
+                ZStack {
+                    Circle()
+                        .fill(AppColors.accentPrimary.opacity(0.15))
+                        .frame(width: 40, height: 40)
+                    Text(String(name.prefix(1)))
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(AppColors.accentPrimary)
+                }
+                
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Passenger: \(name)")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(AppColors.textPrimary)
+                    HStack(spacing: 4) {
+                        Image(systemName: "person.crop.circle.badge.checkmark")
+                            .font(.system(size: 12))
+                            .foregroundColor(AppColors.success)
+                        Text("Found in your contacts")
+                            .font(AppTypography.caption)
+                            .foregroundColor(AppColors.success)
+                    }
+                }
+            }
+            
+            Button(action: onSend) {
+                HStack(spacing: 8) {
+                    Image(systemName: "paperplane.fill")
+                        .font(.system(size: 14))
+                    Text("Send to \(name.components(separatedBy: " ").first ?? name) via WhatsApp")
+                        .font(.system(size: 14, weight: .semibold))
+                }
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color(hex: "25D366")) // WhatsApp green
+                )
+            }
+        }
+        .padding(AppSpacing.cardPadding)
+        .background(
+            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                .fill(AppColors.success.opacity(colorScheme == .dark ? 0.08 : 0.05))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                .stroke(AppColors.success.opacity(0.2), lineWidth: 1)
+        )
+    }
+}
+
+// MARK: - Toast View
+
+struct ToastView: View {
+    let message: String
+    
+    var body: some View {
+        Text(message)
+            .font(.system(size: 14, weight: .medium))
+            .foregroundColor(.white)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(
+                Capsule()
+                    .fill(Color.black.opacity(0.85))
+            )
+            .padding(.bottom, 32)
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var screenshotMonitor = ScreenshotMonitor()
+    @Environment(\.isDemoMode) private var isDemoMode
 
     var body: some View {
         TabView {
@@ -27,7 +28,9 @@ struct ContentView: View {
         }
         .tint(AppColors.accentPrimary)
         .onAppear {
-            screenshotMonitor.startMonitoring()
+            if !isDemoMode {
+                screenshotMonitor.startMonitoring()
+            }
         }
         .environmentObject(screenshotMonitor)
     }
