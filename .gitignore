@@ -1,0 +1,6 @@
+Reshot/build/
+*.xcuserdata
+*.xcworkspace
+DerivedData/
+test-screenshots/
+.DS_Store
