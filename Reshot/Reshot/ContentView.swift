@@ -28,6 +28,12 @@ struct ContentView: View {
         }
         .tint(AppColors.accentPrimary)
         .onAppear {
+            // Style the tab bar
+            let appearance = UITabBarAppearance()
+            appearance.configureWithDefaultBackground()
+            UITabBar.appearance().scrollEdgeAppearance = appearance
+            UITabBar.appearance().standardAppearance = appearance
+            
             if !isDemoMode {
                 screenshotMonitor.startMonitoring()
             }

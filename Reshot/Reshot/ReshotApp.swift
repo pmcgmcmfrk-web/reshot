@@ -4,11 +4,7 @@ import Supabase
 @main
 struct ReshotApp: App {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-    #if DEBUG
-    @AppStorage("isDemoMode") private var isDemoMode = false
-    #else
     @AppStorage("isDemoMode") private var isDemoMode = true
-    #endif
     @State private var isAuthenticated = false
     @State private var isCheckingAuth = true
 

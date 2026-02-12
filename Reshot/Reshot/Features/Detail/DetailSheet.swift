@@ -26,7 +26,7 @@ struct DetailSheet: View {
                 // Screenshot image
                 if isDemoImage {
                     DemoThumbnail(path: screenshot.imagePath)
-                        .frame(height: 280)
+                        .frame(height: 240)
                         .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
                 } else {
                     StorageImage(path: screenshot.imagePath) {
@@ -116,7 +116,7 @@ struct DetailSheet: View {
             .padding(.bottom, AppSpacing.xxl)
         }
         .background(AppColors.background)
-        .presentationDetents([.large])
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.hidden)
         .overlay(alignment: .bottom) {
             if showWhatsAppToast {

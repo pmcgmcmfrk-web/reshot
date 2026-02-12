@@ -6,6 +6,7 @@ struct FeedView: View {
     @Environment(\.isDemoMode) private var isDemoMode
     @State private var selectedScreenshot: Screenshot?
     @State private var cardsAppeared = false
+    @State private var showSettings = false
 
     private let columns = [
         GridItem(.flexible(), spacing: 8),
@@ -53,7 +54,13 @@ struct FeedView: View {
                     }
 
                     // Screenshot feed
-                    if viewModel.screenshots.isEmpty && !viewModel.isLoading {
+                    if viewModel.isLoading && viewModel.screenshots.isEmpty {
+                        Spacer()
+                        ProgressView()
+                            .tint(AppColors.accentPrimary)
+                            .scaleEffect(1.2)
+                        Spacer()
+                    } else if viewModel.screenshots.isEmpty {
                         Spacer()
                         emptyState
                         Spacer()
@@ -74,7 +81,7 @@ struct FeedView: View {
                                 }
                             }
                             .padding(.horizontal, AppSpacing.lg)
-                            .padding(.bottom, AppSpacing.xxl)
+                            .padding(.bottom, 100)
                         }
                         .refreshable {
                             await viewModel.loadScreenshots()
@@ -85,9 +92,18 @@ struct FeedView: View {
             .navigationTitle("Reshot")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Image(systemName: "gearshape")
-                        .foregroundColor(AppColors.textSecondary)
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .foregroundColor(AppColors.textSecondary)
+                    }
                 }
+            }
+            .confirmationDialog("Settings", isPresented: $showSettings) {
+                Button("About Reshot") { }
+                Button("Manage Notifications") { }
+                Button("Cancel", role: .cancel) { }
             }
         }
         .sheet(item: $selectedScreenshot) { screenshot in
