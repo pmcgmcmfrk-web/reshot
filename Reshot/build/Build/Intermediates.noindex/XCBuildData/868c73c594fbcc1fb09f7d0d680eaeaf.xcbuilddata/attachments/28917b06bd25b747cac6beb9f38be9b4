@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Functions-primary.dia",
+    "emit-module-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Functions-primary-emit-module.d",
+    "emit-module-diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Functions-primary-emit-module.dia",
+    "pch" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Functions-primary-Bridging-header.pch",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Functions-primary.swiftdeps"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Functions/Exports.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Exports.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Exports.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Exports.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Exports.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Exports.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Exports.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Exports.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Exports~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Functions/FunctionsClient.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/FunctionsClient.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/FunctionsClient.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/FunctionsClient.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/FunctionsClient.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/FunctionsClient.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/FunctionsClient.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/FunctionsClient.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/FunctionsClient~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Functions/Types.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Types.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Types.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Types.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Types.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Types.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Types.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Types.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Functions.build/Objects-normal/arm64/Types~partial.swiftmodule"
+  }
+}

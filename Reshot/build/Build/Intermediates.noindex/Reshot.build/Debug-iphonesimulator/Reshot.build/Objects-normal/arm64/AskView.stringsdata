@@ -7,7 +7,7 @@
         "key": "Ask",
         "location": {
           "startingColumn": 30,
-          "startingLine": 114
+          "startingLine": 141
         }
       },
       {
@@ -23,7 +23,7 @@
         "key": "Thinking...",
         "location": {
           "startingColumn": 50,
-          "startingLine": 54
+          "startingLine": 68
         }
       },
       {
@@ -31,7 +31,15 @@
         "key": "Ask about your screenshots...",
         "location": {
           "startingColumn": 35,
-          "startingLine": 82
+          "startingLine": 109
+        }
+      },
+      {
+        "comment": "",
+        "key": "· %@",
+        "location": {
+          "startingColumn": 42,
+          "startingLine": 202
         }
       }
     ]

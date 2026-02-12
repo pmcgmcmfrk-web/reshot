@@ -7,7 +7,7 @@
         "key": "Suggested Actions",
         "location": {
           "startingColumn": 26,
-          "startingLine": 67
+          "startingLine": 85
         }
       },
       {
@@ -15,7 +15,7 @@
         "key": "Saved %@",
         "location": {
           "startingColumn": 26,
-          "startingLine": 86
+          "startingLine": 104
         }
       },
       {
@@ -23,7 +23,31 @@
         "key": "Source: %@",
         "location": {
           "startingColumn": 30,
-          "startingLine": 90
+          "startingLine": 108
+        }
+      },
+      {
+        "comment": "",
+        "key": "Passenger: %@",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 246
+        }
+      },
+      {
+        "comment": "",
+        "key": "Found in your contacts",
+        "location": {
+          "startingColumn": 30,
+          "startingLine": 253
+        }
+      },
+      {
+        "comment": "",
+        "key": "Send to %@ via WhatsApp",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 264
         }
       }
     ]

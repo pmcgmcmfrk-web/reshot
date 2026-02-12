@@ -1,0 +1,249 @@
+{
+  "" : {
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Helpers-primary.dia",
+    "emit-module-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Helpers-primary-emit-module.d",
+    "emit-module-diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Helpers-primary-emit-module.dia",
+    "pch" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Helpers-primary-Bridging-header.pch",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Helpers-primary.swiftdeps"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/AnyJSON/AnyJSON+Codable.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON+Codable.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON+Codable.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON+Codable.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON+Codable.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON+Codable.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON+Codable.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON+Codable.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON+Codable~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/AnyJSON/AnyJSON.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AnyJSON~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/AsyncValueSubject.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AsyncValueSubject.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AsyncValueSubject.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AsyncValueSubject.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AsyncValueSubject.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AsyncValueSubject.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AsyncValueSubject.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AsyncValueSubject.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/AsyncValueSubject~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/Base64URL.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Base64URL.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Base64URL.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Base64URL.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Base64URL.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Base64URL.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Base64URL.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Base64URL.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Base64URL~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/Codable.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Codable.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Codable.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Codable.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Codable.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Codable.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Codable.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Codable.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Codable~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/DateFormatter.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/DateFormatter.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/DateFormatter.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/DateFormatter.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/DateFormatter.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/DateFormatter.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/DateFormatter.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/DateFormatter.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/DateFormatter~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/EventEmitter.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/EventEmitter.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/EventEmitter.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/EventEmitter.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/EventEmitter.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/EventEmitter.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/EventEmitter.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/EventEmitter.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/EventEmitter~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/FoundationExtensions.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/FoundationExtensions.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/FoundationExtensions.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/FoundationExtensions.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/FoundationExtensions.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/FoundationExtensions.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/FoundationExtensions.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/FoundationExtensions.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/FoundationExtensions~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/HTTP/HTTPClient.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPClient.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPClient.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPClient.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPClient.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPClient.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPClient.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPClient.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPClient~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/HTTP/HTTPFields.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPFields.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPFields.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPFields.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPFields.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPFields.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPFields.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPFields.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPFields~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/HTTP/HTTPRequest.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPRequest.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPRequest.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPRequest.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPRequest.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPRequest.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPRequest.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPRequest.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPRequest~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/HTTP/HTTPResponse.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPResponse.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPResponse.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPResponse.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPResponse.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPResponse.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPResponse.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPResponse.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPResponse~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/HTTP/LoggerInterceptor.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/LoggerInterceptor.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/LoggerInterceptor.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/LoggerInterceptor.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/LoggerInterceptor.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/LoggerInterceptor.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/LoggerInterceptor.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/LoggerInterceptor.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/LoggerInterceptor~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/HTTP/RetryRequestInterceptor.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/RetryRequestInterceptor.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/RetryRequestInterceptor.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/RetryRequestInterceptor.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/RetryRequestInterceptor.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/RetryRequestInterceptor.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/RetryRequestInterceptor.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/RetryRequestInterceptor.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/RetryRequestInterceptor~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/JWT.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/JWT.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/JWT.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/JWT.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/JWT.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/JWT.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/JWT.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/JWT.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/JWT~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/Logger/OSLogSupabaseLogger.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/OSLogSupabaseLogger.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/OSLogSupabaseLogger.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/OSLogSupabaseLogger.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/OSLogSupabaseLogger.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/OSLogSupabaseLogger.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/OSLogSupabaseLogger.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/OSLogSupabaseLogger.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/OSLogSupabaseLogger~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/Logger/SupabaseLogger.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/SupabaseLogger.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/SupabaseLogger.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/SupabaseLogger.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/SupabaseLogger.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/SupabaseLogger.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/SupabaseLogger.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/SupabaseLogger.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/SupabaseLogger~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/SharedModels/HTTPError.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPError.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPError.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPError.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPError.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPError.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPError.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPError.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/HTTPError~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/SharedModels/PostgrestError.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/PostgrestError.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/PostgrestError.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/PostgrestError.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/PostgrestError.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/PostgrestError.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/PostgrestError.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/PostgrestError.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/PostgrestError~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/Task+withTimeout.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Task+withTimeout.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Task+withTimeout.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Task+withTimeout.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Task+withTimeout.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Task+withTimeout.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Task+withTimeout.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Task+withTimeout.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Task+withTimeout~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/TaskLocalHelpers.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/TaskLocalHelpers.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/TaskLocalHelpers.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/TaskLocalHelpers.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/TaskLocalHelpers.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/TaskLocalHelpers.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/TaskLocalHelpers.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/TaskLocalHelpers.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/TaskLocalHelpers~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/URLSession+AsyncAwait.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/URLSession+AsyncAwait.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/URLSession+AsyncAwait.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/URLSession+AsyncAwait.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/URLSession+AsyncAwait.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/URLSession+AsyncAwait.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/URLSession+AsyncAwait.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/URLSession+AsyncAwait.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/URLSession+AsyncAwait~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/Version.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Version.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Version.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Version.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Version.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Version.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Version.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Version.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/Version~partial.swiftmodule"
+  },
+  "<project-root>/Reshot/build/SourcePackages/checkouts/supabase-swift/Sources/Helpers/_Clock.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/_Clock.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/_Clock.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/_Clock.dia",
+    "index-unit-output-path" : "/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/_Clock.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/_Clock.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/_Clock.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/_Clock.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Supabase.build/Debug-iphonesimulator/Helpers.build/Objects-normal/arm64/_Clock~partial.swiftmodule"
+  }
+}

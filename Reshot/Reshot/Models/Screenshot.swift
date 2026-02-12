@@ -13,7 +13,7 @@ struct Screenshot: Codable, Identifiable {
     let summary: String?
     let extractedData: [String: AnyCodable]?
     let sourceUrl: String?
-    let createdAt: Date
+    let createdAt: Date?
 
     enum CodingKeys: String, CodingKey {
         case id

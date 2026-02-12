@@ -6,12 +6,12 @@
     "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Config.o",
     "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Config.swiftdeps"
   },
-  "<project-root>/Reshot/Reshot/Core/SupabaseManager.swift" : {
-    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/SupabaseManager.swiftconstvalues",
-    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/SupabaseManager.d",
-    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/SupabaseManager.dia",
-    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/SupabaseManager.o",
-    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/SupabaseManager.swiftdeps"
+  "<project-root>/Reshot/Reshot/Core/DemoDataProvider.swift" : {
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.dia",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.swiftdeps"
   },
   "<project-root>/Reshot/Reshot/Models/ChatMessage.swift" : {
     "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ChatMessage.swiftconstvalues",

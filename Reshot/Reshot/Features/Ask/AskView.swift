@@ -28,8 +28,8 @@ struct AskView: View {
                                 SuggestionChip(text: "What products have I saved?") {
                                     viewModel.sendMessage("What products have I saved?")
                                 }
-                                SuggestionChip(text: "Summarize my travel plans") {
-                                    viewModel.sendMessage("Summarize my travel plans")
+                                SuggestionChip(text: "Compare prices of items I've saved") {
+                                    viewModel.sendMessage("Compare the prices of products I've saved and find the best deals")
                                 }
                                 SuggestionChip(text: "Find the recipe I screenshotted") {
                                     viewModel.sendMessage("Find the recipe I screenshotted")
@@ -47,7 +47,21 @@ struct AskView: View {
                                         ChatBubble(message: message)
                                             .id(message.id)
                                     }
-                                    if viewModel.isThinking {
+                                    
+                                    // Tool action indicator
+                                    if let toolAction = viewModel.currentToolAction {
+                                        HStack(spacing: 8) {
+                                            ProgressView()
+                                                .controlSize(.small)
+                                            Text(toolAction)
+                                                .font(AppTypography.caption)
+                                                .foregroundColor(AppColors.accentPrimary)
+                                            Spacer()
+                                        }
+                                        .padding(.horizontal, AppSpacing.lg)
+                                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                                        .id("tool-action")
+                                    } else if viewModel.isThinking {
                                         HStack {
                                             ThinkingOrb()
                                                 .frame(width: 32, height: 32)
@@ -65,6 +79,19 @@ struct AskView: View {
                             .onChange(of: viewModel.messages.count) {
                                 withAnimation {
                                     proxy.scrollTo(viewModel.messages.last?.id, anchor: .bottom)
+                                }
+                            }
+                            .onChange(of: viewModel.messages.last?.content) {
+                                // Auto-scroll during streaming
+                                if viewModel.messages.last?.isStreaming == true {
+                                    proxy.scrollTo(viewModel.messages.last?.id, anchor: .bottom)
+                                }
+                            }
+                            .onChange(of: viewModel.currentToolAction) {
+                                if viewModel.currentToolAction != nil {
+                                    withAnimation {
+                                        proxy.scrollTo("tool-action", anchor: .bottom)
+                                    }
                                 }
                             }
                             .onChange(of: viewModel.isThinking) {
@@ -160,7 +187,30 @@ struct ChatBubble: View {
             if message.role == "user" { Spacer(minLength: 60) }
 
             VStack(alignment: message.role == "user" ? .trailing : .leading, spacing: AppSpacing.xs) {
-                Text(message.content)
+                // Tool actions (show above the message for assistant)
+                if message.role == "assistant" && !message.toolActions.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(message.toolActions) { action in
+                            HStack(spacing: 6) {
+                                Image(systemName: toolIcon(for: action.tool))
+                                    .font(.system(size: 10))
+                                    .foregroundColor(AppColors.accentPrimary)
+                                Text(action.description)
+                                    .font(.system(size: 11))
+                                    .foregroundColor(AppColors.textTertiary)
+                                if let result = action.result {
+                                    Text("· \(result)")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(AppColors.textTertiary)
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 4)
+                    .padding(.bottom, 2)
+                }
+                
+                Text(message.content + (message.isStreaming ? "▊" : ""))
                     .font(AppTypography.body)
                     .foregroundColor(AppColors.textPrimary)
                     .padding(AppSpacing.cardPadding)
@@ -171,15 +221,25 @@ struct ChatBubble: View {
         }
         .padding(.horizontal, AppSpacing.lg)
     }
+    
+    private func toolIcon(for tool: String) -> String {
+        switch tool {
+        case "web_search": return "magnifyingglass"
+        case "web_fetch": return "globe"
+        case "query_screenshots": return "photo.stack"
+        case "get_screenshot_detail": return "doc.text.magnifyingglass"
+        case "create_automation": return "bolt.fill"
+        case "manage_collection": return "folder.badge.plus"
+        default: return "gear"
+        }
+    }
 
     @ViewBuilder
     private var bubbleBackground: some View {
         if message.role == "user" {
-            // User: grey bubble
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
                 .fill(AppColors.backgroundSecondary)
         } else {
-            // AI: white/dark bubble with accent left bar and border
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
                 .fill(AppColors.cardBackground)
                 .overlay(

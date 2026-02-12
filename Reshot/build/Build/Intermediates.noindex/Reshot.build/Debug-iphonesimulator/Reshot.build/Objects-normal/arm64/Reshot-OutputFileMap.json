@@ -97,14 +97,14 @@
     "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/Config~partial.swiftmodule"
   },
   "<project-root>/Reshot/Reshot/Core/DemoDataProvider.swift" : {
-    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider.swiftconstvalues",
-    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider.d",
-    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider.dia",
-    "index-unit-output-path" : "/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider.o",
-    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider.bc",
-    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider.o",
-    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider.swiftdeps",
-    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider~partial.swiftmodule"
+    "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.swiftconstvalues",
+    "dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.d",
+    "diagnostics" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.dia",
+    "index-unit-output-path" : "/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.o",
+    "llvm-bc" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.bc",
+    "object" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.o",
+    "swift-dependencies" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd.swiftdeps",
+    "swiftmodule" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/DemoDataProvider-25e33740354ab745ba3a9401335927cd~partial.swiftmodule"
   },
   "<project-root>/Reshot/Reshot/Core/ScreenshotMonitor.swift" : {
     "const-values" : "<project-root>/Reshot/build/Build/Intermediates.noindex/Reshot.build/Debug-iphonesimulator/Reshot.build/Objects-normal/arm64/ScreenshotMonitor.swiftconstvalues",

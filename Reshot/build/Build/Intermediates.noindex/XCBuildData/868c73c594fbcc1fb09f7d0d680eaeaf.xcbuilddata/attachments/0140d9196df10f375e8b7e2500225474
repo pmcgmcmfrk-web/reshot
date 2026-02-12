@@ -1,0 +1,11 @@
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/ActorIsolated.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/AnyHashableSendable.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/AsyncStream.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/AsyncThrowingStream.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/Internal/Locking.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/Internal/UncheckedBox.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/LockIsolated.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/MainSerialExecutor.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/Result.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/Task.swift
+<project-root>/Reshot/build/SourcePackages/checkouts/swift-concurrency-extras/Sources/ConcurrencyExtras/UncheckedSendable.swift

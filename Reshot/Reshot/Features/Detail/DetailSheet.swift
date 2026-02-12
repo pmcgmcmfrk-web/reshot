@@ -101,7 +101,7 @@ struct DetailSheet: View {
 
                 // Metadata footer
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    Text("Saved \(screenshot.createdAt.formatted())")
+                    Text("Saved \((screenshot.createdAt ?? Date()).formatted())")
                         .font(AppTypography.caption)
                         .foregroundColor(AppColors.textTertiary)
                     if let source = screenshot.sourceApp {

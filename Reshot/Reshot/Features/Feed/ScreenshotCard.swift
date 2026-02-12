@@ -13,7 +13,7 @@ struct ScreenshotCard: View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 0) {
                 // Thumbnail
-                if screenshot.status == "processing" {
+                if screenshot.status != "done" {
                     processingImage
                 } else if isDemoImage {
                     DemoThumbnail(path: screenshot.imagePath)
@@ -51,13 +51,13 @@ struct ScreenshotCard: View {
                             CategoryBadge(category: category)
                         }
                         Spacer()
-                        Text(timeAgo(screenshot.createdAt))
+                        Text(timeAgo(screenshot.createdAt ?? Date()))
                             .font(AppTypography.caption)
                             .foregroundColor(AppColors.textTertiary)
                     }
 
                     // Title
-                    if screenshot.status == "processing" {
+                    if screenshot.status != "done" {
                         Text("Analyzing...")
                             .font(AppTypography.cardTitle)
                             .foregroundColor(AppColors.textSecondary)

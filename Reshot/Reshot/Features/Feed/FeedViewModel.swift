@@ -13,7 +13,7 @@ final class FeedViewModel: ObservableObject {
 
     func loadScreenshots() async {
         isLoading = true
-        
+
         if isDemoMode {
             let all = DemoDataProvider.shared.screenshots
             if let category = selectedCategory {
@@ -30,14 +30,34 @@ final class FeedViewModel: ObservableObject {
 
             var query = SupabaseManager.shared.client
                 .from("screenshots")
-                .select()
+                .select("id, user_id, image_path, source_app, captured_at, processed_at, status, category, title, summary, extracted_data, source_url, created_at")
                 .eq("user_id", value: userId)
 
             if let category = selectedCategory {
                 query = query.eq("category", value: category)
             }
 
-            screenshots = try await query.order("created_at", ascending: false).execute().value
+            let response = try await query.order("created_at", ascending: false).execute()
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .custom { decoder in
+                let container = try decoder.singleValueContainer()
+                let dateString = try container.decode(String.self)
+                // Try multiple formatters for Supabase timestamps
+                let fmt1 = ISO8601DateFormatter()
+                fmt1.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+                if let date = fmt1.date(from: dateString) { return date }
+                let fmt2 = ISO8601DateFormatter()
+                fmt2.formatOptions = [.withInternetDateTime]
+                if let date = fmt2.date(from: dateString) { return date }
+                // Fallback: strip microseconds to milliseconds
+                let trimmed = dateString.replacingOccurrences(
+                    of: #"(\.\d{3})\d+"#, with: "$1", options: .regularExpression
+                )
+                if let date = fmt1.date(from: trimmed) { return date }
+                if let date = fmt2.date(from: trimmed) { return date }
+                return Date()
+            }
+            screenshots = try decoder.decode([Screenshot].self, from: response.data)
         } catch {
             print("Error loading screenshots: \(error)")
         }

@@ -25,16 +25,23 @@ struct FeedView: View {
                             Task { await viewModel.loadScreenshots() }
                         }
 
-                    // Processing indicator
+                    // Processing indicator with batch progress
                     if !isDemoMode && screenshotMonitor.isProcessing {
                         HStack(spacing: AppSpacing.sm) {
                             ProgressView()
                                 .tint(AppColors.accentPrimary)
-                            Text("Processing screenshot...")
-                                .font(AppTypography.caption)
-                                .foregroundColor(AppColors.textSecondary)
+                            if let progress = screenshotMonitor.processingProgress {
+                                Text("Processing \(progress.current)/\(progress.total)...")
+                                    .font(AppTypography.caption)
+                                    .foregroundColor(AppColors.textSecondary)
+                            } else {
+                                Text("Processing screenshot...")
+                                    .font(AppTypography.caption)
+                                    .foregroundColor(AppColors.textSecondary)
+                            }
                         }
                         .padding(AppSpacing.sm)
+                        .transition(.move(edge: .top).combined(with: .opacity))
                     }
 
                     if !isDemoMode, let error = screenshotMonitor.errorMessage {
@@ -69,6 +76,9 @@ struct FeedView: View {
                             .padding(.horizontal, AppSpacing.lg)
                             .padding(.bottom, AppSpacing.xxl)
                         }
+                        .refreshable {
+                            await viewModel.loadScreenshots()
+                        }
                     }
                 }
             }
@@ -86,12 +96,11 @@ struct FeedView: View {
         .task {
             viewModel.isDemoMode = isDemoMode
             await viewModel.loadScreenshots()
-            if !isDemoMode {
-                await viewModel.subscribeToRealtime()
-            }
-            // Trigger staggered entrance
             withAnimation {
                 cardsAppeared = true
+            }
+            if !isDemoMode {
+                await viewModel.subscribeToRealtime()
             }
         }
         .onDisappear {
@@ -105,22 +114,57 @@ struct FeedView: View {
 
     private var emptyState: some View {
         VStack(spacing: AppSpacing.xl) {
-            Image(systemName: "camera.viewfinder")
-                .font(.system(size: 56, weight: .thin))
-                .foregroundStyle(AppColors.accentGradient)
+            ZStack {
+                Circle()
+                    .fill(AppColors.accentPrimary.opacity(0.1))
+                    .frame(width: 100, height: 100)
+                Image(systemName: "camera.viewfinder")
+                    .font(.system(size: 44, weight: .thin))
+                    .foregroundStyle(AppColors.accentGradient)
+            }
 
             VStack(spacing: AppSpacing.sm) {
-                Text("Take a screenshot\nanywhere — we'll\nhandle the rest")
+                Text("Take a screenshot\nanywhere")
                     .font(AppTypography.title2)
                     .foregroundColor(AppColors.textPrimary)
                     .multilineTextAlignment(.center)
 
-                Text("Your screenshots will appear here\nwith AI analysis and actions.")
+                Text("Reshot will analyze it with AI,\nextract key info, and suggest actions.")
                     .font(AppTypography.body)
                     .foregroundColor(AppColors.textSecondary)
                     .multilineTextAlignment(.center)
             }
+            
+            // Hint chips
+            VStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    hintChip(icon: "bag", text: "Products")
+                    hintChip(icon: "airplane", text: "Flights")
+                    hintChip(icon: "fork.knife", text: "Recipes")
+                }
+                HStack(spacing: 6) {
+                    hintChip(icon: "calendar", text: "Events")
+                    hintChip(icon: "doc.text", text: "Articles")
+                    hintChip(icon: "receipt", text: "Receipts")
+                }
+            }
         }
         .padding(.horizontal, AppSpacing.xxl)
+    }
+    
+    private func hintChip(icon: String, text: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.system(size: 10))
+            Text(text)
+                .font(.system(size: 11, weight: .medium))
+        }
+        .foregroundColor(AppColors.textTertiary)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(
+            Capsule()
+                .fill(AppColors.backgroundSecondary)
+        )
     }
 }

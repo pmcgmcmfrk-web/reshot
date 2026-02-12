@@ -7,31 +7,39 @@
         "key": "Reshot",
         "location": {
           "startingColumn": 30,
-          "startingLine": 75
+          "startingLine": 85
         }
       },
       {
         "comment": "",
         "key": "Processing screenshot...",
         "location": {
-          "startingColumn": 34,
-          "startingLine": 33
+          "startingColumn": 38,
+          "startingLine": 38
         }
       },
       {
         "comment": "",
-        "key": "Take a screenshot\nanywhere — we'll\nhandle the rest",
+        "key": "Processing %lld/%lld...",
         "location": {
-          "startingColumn": 22,
-          "startingLine": 113
+          "startingColumn": 38,
+          "startingLine": 34
         }
       },
       {
         "comment": "",
-        "key": "Your screenshots will appear here\nwith AI analysis and actions.",
+        "key": "Take a screenshot\nanywhere",
         "location": {
           "startingColumn": 22,
-          "startingLine": 118
+          "startingLine": 127
+        }
+      },
+      {
+        "comment": "",
+        "key": "Reshot will analyze it with AI,\nextract key info, and suggest actions.",
+        "location": {
+          "startingColumn": 22,
+          "startingLine": 132
         }
       }
     ]
