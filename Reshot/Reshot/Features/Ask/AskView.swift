@@ -25,13 +25,16 @@ struct AskView: View {
                                 .multilineTextAlignment(.center)
 
                             VStack(spacing: AppSpacing.sm) {
-                                SuggestionChip(text: "What products have I saved?") {
+                                SuggestionChip(text: "📊 Summarize my week") {
+                                    viewModel.sendMessage("Summarize my week in screenshots")
+                                }
+                                SuggestionChip(text: "🛍️ What products have I saved?") {
                                     viewModel.sendMessage("What products have I saved?")
                                 }
-                                SuggestionChip(text: "Compare prices of items I've saved") {
-                                    viewModel.sendMessage("Compare the prices of products I've saved and find the best deals")
+                                SuggestionChip(text: "✈️ Any upcoming travel?") {
+                                    viewModel.sendMessage("Do I have any upcoming flights or travel?")
                                 }
-                                SuggestionChip(text: "Find the recipe I screenshotted") {
+                                SuggestionChip(text: "🍝 Find my saved recipe") {
                                     viewModel.sendMessage("Find the recipe I screenshotted")
                                 }
                             }
@@ -163,7 +166,11 @@ struct SuggestionChip: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            let impact = UIImpactFeedbackGenerator(style: .light)
+            impact.impactOccurred()
+            action()
+        } label: {
             Text(text)
                 .font(AppTypography.body)
                 .foregroundColor(AppColors.textSecondary)
@@ -174,7 +181,21 @@ struct SuggestionChip: View {
                     RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
                         .fill(AppColors.backgroundSecondary)
                 )
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                        .stroke(AppColors.separator, lineWidth: 0.5)
+                )
         }
+        .buttonStyle(ChipButtonStyle())
+    }
+}
+
+private struct ChipButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1.0)
+            .opacity(configuration.isPressed ? 0.7 : 1.0)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
 
@@ -210,11 +231,19 @@ struct ChatBubble: View {
                     .padding(.bottom, 2)
                 }
                 
-                Text(message.content + (message.isStreaming ? "▊" : ""))
-                    .font(AppTypography.body)
-                    .foregroundColor(AppColors.textPrimary)
-                    .padding(AppSpacing.cardPadding)
-                    .background(bubbleBackground)
+                Group {
+                    if message.isStreaming {
+                        Text(message.content + "▊")
+                            .font(AppTypography.body)
+                            .foregroundColor(AppColors.textPrimary)
+                    } else {
+                        Text(markdownAttributed(message.content))
+                            .font(AppTypography.body)
+                    }
+                }
+                .tint(AppColors.accentPrimary)
+                .padding(AppSpacing.cardPadding)
+                .background(bubbleBackground)
             }
 
             if message.role == "assistant" { Spacer(minLength: 60) }
@@ -222,6 +251,19 @@ struct ChatBubble: View {
         .padding(.horizontal, AppSpacing.lg)
     }
     
+    private func markdownAttributed(_ string: String) -> AttributedString {
+        // Convert _italic_ (underscore) to *italic* (asterisk) for CommonMark compatibility
+        let normalized = string.replacingOccurrences(
+            of: #"(?<!\w)_(.+?)_(?!\w)"#,
+            with: "*$1*",
+            options: .regularExpression
+        )
+        if let attributed = try? AttributedString(markdown: normalized, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) {
+            return attributed
+        }
+        return AttributedString(string)
+    }
+
     private func toolIcon(for tool: String) -> String {
         switch tool {
         case "web_search": return "magnifyingglass"

@@ -37,10 +37,27 @@ final class AskViewModel: ObservableObject {
 
         if isDemoMode {
             Task {
-                try? await Task.sleep(for: .milliseconds(Int.random(in: 800...1500)))
-                let response = DemoDataProvider.shared.demoResponse(for: trimmed)
-                messages.append(LocalChatMessage(role: "assistant", content: response))
+                // Brief thinking pause
+                try? await Task.sleep(for: .milliseconds(Int.random(in: 600...1000)))
                 isThinking = false
+
+                let response = DemoDataProvider.shared.demoResponse(for: trimmed)
+                let assistantIndex = messages.count
+                messages.append(LocalChatMessage(role: "assistant", content: "", isStreaming: true))
+
+                // Typing animation — reveal characters progressively
+                var revealed = ""
+                for char in response {
+                    if Task.isCancelled { break }
+                    revealed.append(char)
+                    messages[assistantIndex].content = revealed
+                    // Vary speed: faster for spaces/newlines, slower for content
+                    let delay = char.isWhitespace ? 4 : Int.random(in: 6...14)
+                    try? await Task.sleep(for: .milliseconds(delay))
+                }
+
+                messages[assistantIndex].content = response
+                messages[assistantIndex].isStreaming = false
             }
             return
         }

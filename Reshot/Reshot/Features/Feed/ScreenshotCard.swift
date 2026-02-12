@@ -10,7 +10,11 @@ struct ScreenshotCard: View {
     }
 
     var body: some View {
-        Button(action: onTap) {
+        Button {
+            let impact = UIImpactFeedbackGenerator(style: .light)
+            impact.impactOccurred()
+            onTap()
+        } label: {
             VStack(alignment: .leading, spacing: 0) {
                 // Thumbnail
                 if screenshot.status != "done" {
@@ -29,8 +33,7 @@ struct ScreenshotCard: View {
                     StorageImage(path: screenshot.imagePath) {
                         placeholder
                     }
-                    .aspectRatio(contentMode: .fit)
-                    .frame(maxHeight: 280)
+                    .aspectRatio(3.0/4.0, contentMode: .fill)
                     .frame(maxWidth: .infinity)
                     .clipped()
                     .clipShape(
@@ -60,7 +63,7 @@ struct ScreenshotCard: View {
                     if screenshot.status != "done" {
                         Text("Analyzing...")
                             .font(AppTypography.cardTitle)
-                            .foregroundColor(AppColors.textSecondary)
+                            .foregroundColor(AppColors.textPrimary.opacity(0.6))
                     } else {
                         Text(screenshot.title ?? "Screenshot")
                             .font(AppTypography.cardTitle)
@@ -105,22 +108,33 @@ struct ScreenshotCard: View {
 
     private var processingImage: some View {
         ZStack {
-            if isDemoImage {
-                DemoThumbnail(path: screenshot.imagePath)
-                    .blur(radius: 6)
-            } else {
-                StorageImage(path: screenshot.imagePath) {
-                    placeholder
-                }
-                .aspectRatio(contentMode: .fit)
-                .frame(maxHeight: 280)
-                .frame(maxWidth: .infinity)
-                .blur(radius: 6)
-            }
+            // Dark base
+            LinearGradient(
+                colors: [Color(hex: "1A1A2E"), Color(hex: "16213E")],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
 
-            ShimmerView()
-                .opacity(0.6)
+            // Animated skeleton lines
+            VStack(alignment: .leading, spacing: 10) {
+                SkeletonLine(widthFraction: 0.6)
+                SkeletonLine(widthFraction: 0.85)
+                SkeletonLine(widthFraction: 0.45)
+            }
+            .padding(AppSpacing.lg)
+
+            // Scanning indicator
+            VStack(spacing: 6) {
+                Image(systemName: "viewfinder")
+                    .font(.system(size: 28, weight: .ultraLight))
+                    .foregroundColor(.white.opacity(0.4))
+                Text("Analyzing")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.white.opacity(0.35))
+            }
         }
+        .aspectRatio(3.0/4.0, contentMode: .fit)
+        .frame(maxWidth: .infinity)
         .clipped()
         .clipShape(
             UnevenRoundedRectangle(
@@ -137,7 +151,7 @@ struct ScreenshotCard: View {
     private var placeholder: some View {
         Rectangle()
             .fill(AppColors.backgroundSecondary)
-            .aspectRatio(3/4, contentMode: .fit)
+            .aspectRatio(3.0/4.0, contentMode: .fit)
     }
 
     // MARK: - Helpers
@@ -176,8 +190,41 @@ struct ScreenshotCard: View {
     }
 
     private func timeAgo(_ date: Date) -> String {
+        let interval = Date().timeIntervalSince(date)
+        if interval < 60 { return "Just now" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .short
         return formatter.localizedString(for: date, relativeTo: Date())
+    }
+}
+
+// MARK: - Skeleton Line (for processing card)
+
+private struct SkeletonLine: View {
+    let widthFraction: CGFloat
+    @State private var shimmer = false
+
+    var body: some View {
+        GeometryReader { geo in
+            RoundedRectangle(cornerRadius: 4)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            .white.opacity(0.06),
+                            .white.opacity(0.12),
+                            .white.opacity(0.06)
+                        ],
+                        startPoint: .init(x: shimmer ? 1 : -1, y: 0.5),
+                        endPoint: .init(x: shimmer ? 2 : 0, y: 0.5)
+                    )
+                )
+                .frame(width: geo.size.width * widthFraction, height: 10)
+        }
+        .frame(height: 10)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: false)) {
+                shimmer = true
+            }
+        }
     }
 }

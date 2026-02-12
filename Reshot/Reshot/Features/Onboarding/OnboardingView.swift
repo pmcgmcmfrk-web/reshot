@@ -897,19 +897,22 @@ private struct OnboardingNavigation: View {
 
             // Next button
             if currentPage < totalPages - 1 {
+                let isPermPage = currentPage == 2
+                let nextDisabled = isPermPage && !canAdvancePastPermission
                 Button {
                     withAnimation(.easeInOut(duration: 0.3)) { currentPage += 1 }
                 } label: {
                     ZStack {
                         Circle()
-                            .fill(AppColors.accentPrimary.opacity(0.15))
+                            .fill(AppColors.accentPrimary.opacity(nextDisabled ? 0.05 : 0.15))
                             .frame(width: 48, height: 48)
 
                         Image(systemName: "arrow.right")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(nextDisabled ? .white.opacity(0.2) : .white)
                     }
                 }
+                .disabled(nextDisabled)
             } else {
                 Color.clear.frame(width: 60, height: 1)
             }

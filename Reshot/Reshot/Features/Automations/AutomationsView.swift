@@ -58,7 +58,7 @@ struct AutomationsView: View {
         if selectedTab == 0 {
             return viewModel.automations.filter { $0.status == "active" }
         } else {
-            return viewModel.automations.filter { $0.status != "active" }
+            return viewModel.automations.filter { $0.status == "triggered" || $0.status == "completed" || $0.status == "paused" }
         }
     }
 }
@@ -97,16 +97,33 @@ struct AutomationCard: View {
                         Text(retailer)
                             .font(AppTypography.caption)
                             .foregroundColor(AppColors.textSecondary)
+                    } else if let destination = automation.config?["destination"]?.stringValue {
+                        Text("→ \(destination)")
+                            .font(AppTypography.caption)
+                            .foregroundColor(AppColors.textSecondary)
                     }
                 }
 
                 Spacer()
 
                 // Toggle
-                Button(action: onToggle) {
-                    Image(systemName: automation.status == "active" ? "pause.circle.fill" : "play.circle.fill")
+                if automation.status != "completed" {
+                    Button {
+                        let impact = UIImpactFeedbackGenerator(style: .medium)
+                        impact.impactOccurred()
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            onToggle()
+                        }
+                    } label: {
+                        Image(systemName: automation.status == "active" ? "pause.circle.fill" : "play.circle.fill")
+                            .font(.system(size: 24))
+                            .foregroundColor(automation.status == "active" ? AppColors.warning : AppColors.success)
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                } else {
+                    Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 24))
-                        .foregroundColor(automation.status == "active" ? AppColors.warning : AppColors.success)
+                        .foregroundColor(AppColors.success)
                 }
             }
             
@@ -135,7 +152,8 @@ struct AutomationCard: View {
                     }
                 }
                 
-                if let date = automation.config?["date"]?.stringValue, automation.type == "reminder" {
+                if let date = automation.config?["date"]?.stringValue,
+                   (automation.type == "reminder" || automation.type == "flight_status") {
                     Text(date)
                         .font(AppTypography.caption)
                         .foregroundColor(AppColors.textSecondary)
@@ -195,15 +213,18 @@ struct AutomationCard: View {
         switch automation.status {
         case "active": return AppColors.success
         case "triggered": return AppColors.success
+        case "completed": return AppColors.accentPrimary
         case "paused": return AppColors.warning
         default: return AppColors.textTertiary
         }
     }
-    
+
     private var statusLabel: String {
+        let frequency = automation.config?["check_frequency"]?.stringValue ?? "daily"
         switch automation.status {
-        case "active": return "Active · Checking daily"
+        case "active": return "Active · Checking \(frequency)"
         case "triggered": return "Triggered!"
+        case "completed": return "Completed"
         case "paused": return "Paused"
         default: return automation.status.capitalized
         }
@@ -216,31 +237,37 @@ struct AutomationCard: View {
         case "flight_status": return "✈️"
         case "add_calendar": return "📅"
         case "reminder": return "⏰"
+        case "save_note": return "📝"
         default: return "⚡"
         }
     }
-    
+
     private func systemIconForType(_ type: String) -> String {
         switch type {
         case "price_watch": return "chart.line.downtrend.xyaxis"
         case "restock": return "bell.badge"
+        case "flight_status": return "airplane"
         case "reminder": return "clock"
+        case "save_note": return "note.text"
         default: return "bolt"
         }
     }
 
     private func labelForType(_ type: String) -> String {
         switch type {
-        case "price_watch": return "Price Drop Watch"
+        case "price_watch": return "Price Drop Alert"
         case "restock": return "Restock Alert"
-        case "flight_status": return "Flight Tracker"
+        case "flight_status": return "Flight Status"
         case "add_calendar": return "Calendar Event"
         case "reminder": return "Flight Reminder"
+        case "save_note": return "Saved to Notes"
         default: return type.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }
 
     private func timeAgo(_ date: Date) -> String {
+        let interval = Date().timeIntervalSince(date)
+        if interval < 60 { return "just now" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .short
         return formatter.localizedString(for: date, relativeTo: Date())

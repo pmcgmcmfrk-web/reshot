@@ -69,12 +69,10 @@ struct AIInsightBanner: View {
         Button {
             showSummary = true
         } label: {
-            HStack(spacing: AppSpacing.md) {
-                HStack(spacing: 0) {
-                    Rectangle()
-                        .fill(AppColors.accentPrimary)
-                        .frame(width: 3)
-                }
+            HStack(spacing: 0) {
+                Rectangle()
+                    .fill(AppColors.accentPrimary)
+                    .frame(width: 3)
                 
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     HStack(spacing: 4) {
@@ -91,7 +89,7 @@ struct AIInsightBanner: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(AppColors.accentPrimary)
                 }
-                .padding(.vertical, AppSpacing.cardPadding)
+                .padding(AppSpacing.cardPadding)
                 
                 Spacer()
             }
@@ -228,8 +226,13 @@ struct CollectionCard: View {
     let collection: ScreenshotCollection
     @Environment(\.colorScheme) private var colorScheme
 
+    private var thumbnails: [String] {
+        DemoDataProvider.shared.thumbnailPaths(for: collection.category ?? "")
+    }
+
     var body: some View {
         VStack(spacing: AppSpacing.md) {
+            // Thumbnail preview area
             ZStack {
                 RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
                     .fill(AppColors.categoryColor(collection.category ?? "other").opacity(
@@ -237,9 +240,23 @@ struct CollectionCard: View {
                     ))
                     .frame(height: 80)
 
-                Text(collection.icon ?? "📁")
-                    .font(.system(size: 32))
+                if thumbnails.isEmpty {
+                    Text(collection.icon ?? "📁")
+                        .font(.system(size: 32))
+                } else {
+                    HStack(spacing: 4) {
+                        ForEach(thumbnails.prefix(3), id: \.self) { path in
+                            DemoThumbnail(path: path)
+                                .aspectRatio(3.0/4.0, contentMode: .fill)
+                                .frame(height: 60)
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                }
             }
+            .frame(height: 80)
+            .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
 
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text(collection.name)

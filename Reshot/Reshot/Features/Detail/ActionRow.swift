@@ -6,7 +6,11 @@ struct ActionRow: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            let impact = UIImpactFeedbackGenerator(style: .medium)
+            impact.impactOccurred()
+            action()
+        } label: {
             HStack {
                 Text(icon)
                 Text(label)
@@ -23,6 +27,15 @@ struct ActionRow: View {
                     .fill(AppColors.backgroundTertiary)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ActionButtonStyle())
+    }
+}
+
+private struct ActionButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+            .opacity(configuration.isPressed ? 0.8 : 1.0)
+            .animation(.easeInOut(duration: 0.15), value: configuration.isPressed)
     }
 }

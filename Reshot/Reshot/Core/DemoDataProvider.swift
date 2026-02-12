@@ -258,12 +258,12 @@ final class DemoDataProvider {
         [
             ScreenshotCollection(
                 id: UUID(), userId: demoUserId,
-                name: "Products", type: "smart", category: "product",
-                icon: "🛍️", createdAt: Date(), itemCount: 3
+                name: "Shopping List", type: "smart", category: "product",
+                icon: "🛍️", createdAt: Date(), itemCount: 2
             ),
             ScreenshotCollection(
                 id: UUID(), userId: demoUserId,
-                name: "Articles", type: "smart", category: "article",
+                name: "Tech News", type: "smart", category: "article",
                 icon: "📰", createdAt: Date(), itemCount: 3
             ),
             ScreenshotCollection(
@@ -288,14 +288,27 @@ final class DemoDataProvider {
             ),
         ]
     }()
+
+    func thumbnailPaths(for category: String) -> [String] {
+        switch category {
+        case "product": return ["demo://product-1", "demo://product-2"]
+        case "article": return ["demo://article-1", "demo://article-2", "demo://article-3"]
+        case "flight": return ["demo://flight"]
+        case "recipe": return ["demo://recipe"]
+        case "event": return ["demo://event"]
+        case "receipt": return ["demo://receipt"]
+        default: return []
+        }
+    }
     
     // MARK: - Automations
     
     lazy var automations: [Automation] = {
         let now = Date()
         let cal = Calendar.current
-        
+
         return [
+            // Price Drop Alert — active, checking daily
             Automation(
                 id: UUID(), userId: demoUserId,
                 screenshotId: UUID(uuidString: "10000000-0000-0000-0000-000000000001")!,
@@ -306,6 +319,7 @@ final class DemoDataProvider {
                     "current_price": .string("$129.99"),
                     "target": .string("Any drop"),
                     "retailer": .string("Nike.com"),
+                    "check_frequency": .string("daily"),
                     "url": .string("https://nike.com/air-max-90")
                 ],
                 lastCheckedAt: cal.date(byAdding: .hour, value: -2, to: now),
@@ -314,23 +328,43 @@ final class DemoDataProvider {
                 expiresAt: nil,
                 createdAt: cal.date(byAdding: .minute, value: -10, to: now)!
             ),
+            // Flight Status — active, checking hourly
             Automation(
                 id: UUID(), userId: demoUserId,
                 screenshotId: UUID(uuidString: "10000000-0000-0000-0000-000000000003")!,
-                type: "reminder",
+                type: "flight_status",
                 status: "active",
                 config: [
                     "product_name": .string("Flight LH441 · Lufthansa"),
-                    "reminder_type": .string("Flight departure"),
+                    "reminder_type": .string("Flight status"),
                     "date": .string("Feb 28, 2026 at 14:30"),
-                    "passenger": .string("Sarah Mitchell")
+                    "passenger": .string("Sarah Mitchell"),
+                    "check_frequency": .string("hourly")
                 ],
-                lastCheckedAt: cal.date(byAdding: .hour, value: -1, to: now),
+                lastCheckedAt: cal.date(byAdding: .minute, value: -45, to: now),
                 triggeredAt: nil,
                 triggerData: nil,
                 expiresAt: nil,
                 createdAt: cal.date(byAdding: .hour, value: -4, to: now)!
             ),
+            // Recipe Saved — completed
+            Automation(
+                id: UUID(), userId: demoUserId,
+                screenshotId: UUID(uuidString: "10000000-0000-0000-0000-000000000007")!,
+                type: "save_note",
+                status: "completed",
+                config: [
+                    "product_name": .string("Classic Pasta Carbonara"),
+                    "destination": .string("Apple Notes"),
+                    "note_title": .string("Saved Recipe")
+                ],
+                lastCheckedAt: cal.date(byAdding: .hour, value: -3, to: now),
+                triggeredAt: cal.date(byAdding: .hour, value: -3, to: now),
+                triggerData: nil,
+                expiresAt: nil,
+                createdAt: cal.date(byAdding: .day, value: -2, to: now)!
+            ),
+            // AirPods price drop — triggered
             Automation(
                 id: UUID(), userId: demoUserId,
                 screenshotId: UUID(uuidString: "10000000-0000-0000-0000-000000000002")!,
