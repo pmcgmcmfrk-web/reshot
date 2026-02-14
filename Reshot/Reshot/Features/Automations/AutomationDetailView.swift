@@ -43,7 +43,7 @@ struct AutomationDetailView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Automation Details")
-                    .font(AppTypography.headline)
+                    .font(AppTypography.cardTitle)
                     .foregroundColor(AppColors.textPrimary)
             }
             ToolbarItem(placement: .navigationBarTrailing) {

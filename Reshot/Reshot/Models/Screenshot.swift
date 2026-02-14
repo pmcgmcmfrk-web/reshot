@@ -30,7 +30,7 @@ struct Screenshot: Codable, Identifiable {
 }
 
 // Flexible JSON value wrapper for extracted_data
-enum AnyCodable: Codable {
+enum AnyCodable: Codable, Equatable {
     case string(String)
     case int(Int)
     case double(Double)
