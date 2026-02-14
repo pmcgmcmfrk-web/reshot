@@ -10,6 +10,8 @@ struct DetailSheet: View {
     @State private var duplicateAutomation: Automation?
     @State private var showAutomationDetailSheet = false
     @State private var createdAutomation: Automation?
+    @State private var showErrorAlert = false
+    @State private var errorMessage: String?
 
     init(screenshot: Screenshot, automationsViewModel: AutomationsViewModel) {
         self.screenshot = screenshot
@@ -149,6 +151,13 @@ struct DetailSheet: View {
         .sheet(isPresented: $showAutomationDetailSheet) {
             if let automation = createdAutomation {
                 AutomationDetailSheet(automation: automation)
+            }
+        }
+        .alert("Error", isPresented: $showErrorAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            if let message = errorMessage {
+                Text(message)
             }
         }
     }
@@ -303,12 +312,17 @@ struct DetailSheet: View {
                     .execute()
                     .value
 
+                // Refresh the view model to include the new automation
+                await automationsViewModel.loadAutomations()
+
                 // Show detail sheet with new automation
                 createdAutomation = response
                 showAutomationDetailSheet = true
 
             } catch {
                 print("Error creating automation: \(error)")
+                errorMessage = "Failed to create automation. Please try again."
+                showErrorAlert = true
             }
         }
     }
