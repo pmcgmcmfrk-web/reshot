@@ -233,6 +233,14 @@ struct DetailSheet: View {
         return nil
     }
 
+    private struct AutomationInsert: Encodable {
+        let user_id: String
+        let screenshot_id: String
+        let type: String
+        let status: String
+        let config: [String: AnyCodable]
+    }
+
     private func createAutomation(type: String) {
         Task {
             do {
@@ -242,19 +250,16 @@ struct DetailSheet: View {
                     extractedData: screenshot.extractedData,
                     screenshot: screenshot
                 )
-                // Encode config dict to JSON string for Supabase insert
-                let configData = try JSONEncoder().encode(config)
-                let configString = String(data: configData, encoding: .utf8) ?? "{}"
-
+                let row = AutomationInsert(
+                    user_id: userId.uuidString,
+                    screenshot_id: screenshot.id.uuidString,
+                    type: type,
+                    status: "active",
+                    config: config
+                )
                 try await SupabaseManager.shared.client
                     .from("automations")
-                    .insert([
-                        "user_id": userId.uuidString,
-                        "screenshot_id": screenshot.id.uuidString,
-                        "type": type,
-                        "status": "active",
-                        "config": configString,
-                    ])
+                    .insert(row)
                     .execute()
             } catch {
                 print("Error creating automation: \(error)")
