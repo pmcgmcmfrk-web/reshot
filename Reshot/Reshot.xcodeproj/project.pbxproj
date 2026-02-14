@@ -44,8 +44,14 @@
 		F1000041 /* StorageImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000041; };
 		F1000050 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000050; };
 		F1000100 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = F5000100; };
-		F4E32738EB454E49AA6B8C71 /* DemoDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7445E09BDFFC447FAE1F9EF1 /* DemoDataProvider.swift */; };
+		F1000200 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = F5000200; };
 		36B89C06E66541A28B0BBC9D /* DemoThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */; };
+		FA000001 /* WeeklyDigestCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100001; };
+		FA000002 /* AISuggestionCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100002; };
+		FA000003 /* CollectionInsightCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100003; };
+		FA000004 /* WeeklyDigestSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100004; };
+		FA000005 /* CollectionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100005; };
+		FB100001 /* AutomationConfigBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB200001; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -87,8 +93,13 @@
 		F2000041 /* StorageImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageImage.swift; sourceTree = "<group>"; };
 		F2000050 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		F2000099 /* Reshot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Reshot.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		7445E09BDFFC447FAE1F9EF1 /* DemoDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataProvider.swift; sourceTree = "<group>"; };
 		60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoThumbnail.swift; sourceTree = "<group>"; };
+		FA100001 /* WeeklyDigestCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyDigestCard.swift; sourceTree = "<group>"; };
+		FA100002 /* AISuggestionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AISuggestionCard.swift; sourceTree = "<group>"; };
+		FA100003 /* CollectionInsightCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionInsightCard.swift; sourceTree = "<group>"; };
+		FA100004 /* WeeklyDigestSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyDigestSheet.swift; sourceTree = "<group>"; };
+		FA100005 /* CollectionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionDetailView.swift; sourceTree = "<group>"; };
+		FB200001 /* AutomationConfigBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationConfigBuilder.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -97,6 +108,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F1000100 /* Supabase in Frameworks */,
+				F1000200 /* MarkdownUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -165,12 +177,12 @@
 		F4000040 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				FB200001 /* AutomationConfigBuilder.swift */,
 				F2000015 /* Config.swift */,
 				F20000B1 /* DemoDataProvider.swift */,
 				F2000016 /* SupabaseManager.swift */,
 				F2000017 /* ScreenshotMonitor.swift */,
-							7445E09BDFFC447FAE1F9EF1 /* DemoDataProvider.swift */,
-);
+			);
 			path = Core;
 			sourceTree = "<group>";
 		};
@@ -223,6 +235,11 @@
 			children = (
 				F2000032 /* CollectionsView.swift */,
 				F2000033 /* CollectionsViewModel.swift */,
+				FA100001 /* WeeklyDigestCard.swift */,
+				FA100002 /* AISuggestionCard.swift */,
+				FA100003 /* CollectionInsightCard.swift */,
+				FA100004 /* WeeklyDigestSheet.swift */,
+				FA100005 /* CollectionDetailView.swift */,
 			);
 			path = Collections;
 			sourceTree = "<group>";
@@ -279,6 +296,7 @@
 			name = Reshot;
 			packageProductDependencies = (
 				F5000100 /* Supabase */,
+				F5000200 /* MarkdownUI */,
 			);
 			productName = Reshot;
 			productReference = F2000099 /* Reshot.app */;
@@ -310,6 +328,7 @@
 			mainGroup = F4000001;
 			packageReferences = (
 				F5000001 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				F5000002 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
 			);
 			productRefGroup = F4000099 /* Products */;
 			projectDirPath = "";
@@ -373,7 +392,13 @@
 				F1000050 /* OnboardingView.swift in Sources */,
 							F4E32738EB454E49AA6B8C71 /* DemoDataProvider.swift in Sources */,
 				36B89C06E66541A28B0BBC9D /* DemoThumbnail.swift in Sources */,
-);
+				FA000001 /* WeeklyDigestCard.swift in Sources */,
+				FA000002 /* AISuggestionCard.swift in Sources */,
+				FA000003 /* CollectionInsightCard.swift in Sources */,
+				FA000004 /* WeeklyDigestSheet.swift in Sources */,
+				FA000005 /* CollectionDetailView.swift in Sources */,
+				FB100001 /* AutomationConfigBuilder.swift in Sources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
@@ -526,6 +551,14 @@
 				minimumVersion = 2.0.0;
 			};
 		};
+		F5000002 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -533,6 +566,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F5000001 /* XCRemoteSwiftPackageReference "supabase-swift" */;
 			productName = Supabase;
+		};
+		F5000200 /* MarkdownUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F5000002 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
+			productName = MarkdownUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

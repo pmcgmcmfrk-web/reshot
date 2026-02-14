@@ -17,7 +17,7 @@ struct DetailSheet: View {
                 HStack {
                     Spacer()
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(AppColors.textTertiary)
+                        .fill(.white.opacity(0.3))
                         .frame(width: 40, height: 5)
                     Spacer()
                 }
@@ -31,14 +31,14 @@ struct DetailSheet: View {
                 } else {
                     StorageImage(path: screenshot.imagePath) {
                         Rectangle()
-                            .fill(AppColors.backgroundSecondary)
+                            .fill(.ultraThinMaterial)
                             .aspectRatio(9.0/16.0, contentMode: ContentMode.fit)
                     }
                     .aspectRatio(contentMode: ContentMode.fit)
                     .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
                 }
 
-                // AI Analysis section
+                // AI Analysis section — glass card
                 VStack(alignment: .leading, spacing: AppSpacing.md) {
                     HStack {
                         if let category = screenshot.category {
@@ -61,18 +61,14 @@ struct DetailSheet: View {
                             .foregroundColor(AppColors.textSecondary)
                     }
 
-                    // Extracted data
                     if let data = screenshot.extractedData, !data.isEmpty {
                         ExtractedDataView(data: data)
                     }
                 }
                 .padding(AppSpacing.cardPadding)
-                .background(
-                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                        .fill(AppColors.backgroundSecondary)
-                )
+                .glassBackground()
 
-                // Contact match for flight (demo feature)
+                // Contact match for flight
                 if screenshot.category == "flight",
                    let passenger = screenshot.extractedData?["passenger"]?.stringValue {
                     ContactMatchView(name: passenger) {
@@ -80,7 +76,7 @@ struct DetailSheet: View {
                     }
                 }
 
-                // Suggested Actions
+                // Suggested Actions — glass card
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     Text("Suggested Actions")
                         .font(AppTypography.caption)
@@ -94,10 +90,7 @@ struct DetailSheet: View {
                     }
                 }
                 .padding(AppSpacing.cardPadding)
-                .background(
-                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                        .fill(AppColors.backgroundSecondary)
-                )
+                .glassBackground()
 
                 // Metadata footer
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
@@ -115,12 +108,12 @@ struct DetailSheet: View {
             .padding(.horizontal, AppSpacing.lg)
             .padding(.bottom, AppSpacing.xxl)
         }
-        .background(AppColors.background)
+        .background(.ultraThinMaterial)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.hidden)
         .overlay(alignment: .bottom) {
             if showWhatsAppToast {
-                ToastView(message: "✅ Flight details sent to Sarah Mitchell")
+                ToastView(message: "Flight details sent to Sarah Mitchell")
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
@@ -191,7 +184,7 @@ struct DetailSheet: View {
         case "price_watch", "restock":
             createAutomation(type: action.type)
         case "open_url":
-            if let urlString = screenshot.sourceUrl, let url = URL(string: urlString) {
+            if let url = bestOpenUrl() {
                 UIApplication.shared.open(url)
             }
         case "share":
@@ -201,10 +194,58 @@ struct DetailSheet: View {
         }
     }
 
+    private func bestOpenUrl() -> URL? {
+        // 1. Use source_url if it has a real path (not just a homepage)
+        if let urlString = screenshot.sourceUrl,
+           let url = URL(string: urlString),
+           let path = url.path.removingPercentEncoding,
+           path.count > 1 {
+            return url
+        }
+        // 2. Check extracted_data for a direct URL
+        if let urlStr = screenshot.extractedData?["url"]?.stringValue,
+           let url = URL(string: urlStr) {
+            return url
+        }
+        if let urlStr = screenshot.extractedData?["source_url"]?.stringValue,
+           let url = URL(string: urlStr) {
+            return url
+        }
+        // 3. Construct a retailer site search if we know the retailer
+        if let productName = screenshot.extractedData?["product_name"]?.stringValue {
+            if let retailerUrl = screenshot.sourceUrl,
+               let host = URL(string: retailerUrl)?.host {
+                // Search on the retailer's site directly
+                let query = productName.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+                if let url = URL(string: "https://\(host)/search?q=\(query)") {
+                    return url
+                }
+            }
+            // 4. Last resort: Google site-scoped search
+            let retailer = screenshot.extractedData?["retailer"]?.stringValue ?? ""
+            let query = "\(productName) \(retailer)".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+            return URL(string: "https://www.google.com/search?q=\(query)&btnI=1")
+        }
+        // 5. Just open whatever source_url exists
+        if let urlString = screenshot.sourceUrl {
+            return URL(string: urlString)
+        }
+        return nil
+    }
+
     private func createAutomation(type: String) {
         Task {
             do {
                 let userId = try await SupabaseManager.shared.client.auth.session.user.id
+                let config = AutomationConfigBuilder.build(
+                    type: type,
+                    extractedData: screenshot.extractedData,
+                    screenshot: screenshot
+                )
+                // Encode config dict to JSON string for Supabase insert
+                let configData = try JSONEncoder().encode(config)
+                let configString = String(data: configData, encoding: .utf8) ?? "{}"
+
                 try await SupabaseManager.shared.client
                     .from("automations")
                     .insert([
@@ -212,7 +253,7 @@ struct DetailSheet: View {
                         "screenshot_id": screenshot.id.uuidString,
                         "type": type,
                         "status": "active",
-                        "config": "{}",
+                        "config": configString,
                     ])
                     .execute()
             } catch {
@@ -228,11 +269,10 @@ struct ContactMatchView: View {
     let name: String
     let onSend: () -> Void
     @Environment(\.colorScheme) private var colorScheme
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             HStack(spacing: AppSpacing.md) {
-                // Avatar
                 ZStack {
                     Circle()
                         .fill(AppColors.accentPrimary.opacity(0.15))
@@ -241,7 +281,7 @@ struct ContactMatchView: View {
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundColor(AppColors.accentPrimary)
                 }
-                
+
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Passenger: \(name)")
                         .font(.system(size: 15, weight: .semibold))
@@ -256,7 +296,7 @@ struct ContactMatchView: View {
                     }
                 }
             }
-            
+
             Button(action: onSend) {
                 HStack(spacing: 8) {
                     Image(systemName: "paperplane.fill")
@@ -269,18 +309,18 @@ struct ContactMatchView: View {
                 .padding(.vertical, 10)
                 .background(
                     RoundedRectangle(cornerRadius: 10)
-                        .fill(Color(hex: "25D366")) // WhatsApp green
+                        .fill(Color(hex: "25D366"))
                 )
             }
         }
         .padding(AppSpacing.cardPadding)
         .background(
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .fill(AppColors.success.opacity(colorScheme == .dark ? 0.08 : 0.05))
+                .fill(.ultraThinMaterial)
         )
         .overlay(
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .stroke(AppColors.success.opacity(0.2), lineWidth: 1)
+                .stroke(AppColors.success.opacity(0.3), lineWidth: 0.5)
         )
     }
 }
@@ -289,17 +329,25 @@ struct ContactMatchView: View {
 
 struct ToastView: View {
     let message: String
-    
+
     var body: some View {
-        Text(message)
-            .font(.system(size: 14, weight: .medium))
-            .foregroundColor(.white)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(
-                Capsule()
-                    .fill(Color.black.opacity(0.85))
-            )
-            .padding(.bottom, 32)
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundColor(.green)
+            Text(message)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(.white)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(
+            Capsule()
+                .fill(.ultraThinMaterial)
+        )
+        .overlay(
+            Capsule()
+                .stroke(.white.opacity(0.15), lineWidth: 0.5)
+        )
+        .padding(.bottom, 32)
     }
 }
