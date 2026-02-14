@@ -31,11 +31,6 @@ struct CollectionDetailView: View {
         return "\(fmt.string(from: first)) — \(fmt.string(from: last))"
     }
 
-    private let columns = [
-        GridItem(.flexible(), spacing: AppSpacing.cardGap),
-        GridItem(.flexible(), spacing: AppSpacing.cardGap),
-    ]
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
@@ -66,14 +61,17 @@ struct CollectionDetailView: View {
                     }
                 }
 
-                // Screenshot grid
-                LazyVGrid(columns: columns, spacing: AppSpacing.cardGap) {
-                    ForEach(filteredScreenshots) { screenshot in
-                        ScreenshotCard(screenshot: screenshot) {
-                            selectedScreenshot = screenshot
-                        }
+                // Screenshot masonry grid
+                MasonryGrid(
+                    items: filteredScreenshots,
+                    columns: 2,
+                    spacing: AppSpacing.cardGap
+                ) { screenshot in
+                    ScreenshotCard(screenshot: screenshot) {
+                        selectedScreenshot = screenshot
                     }
                 }
+                .frame(minHeight: 400)
                 .padding(.horizontal, AppSpacing.lg)
                 .padding(.bottom, AppSpacing.xxl)
             }
