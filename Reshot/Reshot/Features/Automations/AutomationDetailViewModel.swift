@@ -48,6 +48,7 @@ final class AutomationDetailViewModel: ObservableObject {
     func toggleStatus() async {
         let newStatus = automation.status == "active" ? "paused" : "active"
         isLoading = true
+        errorMessage = nil
 
         do {
             try await SupabaseManager.shared.client
@@ -56,7 +57,20 @@ final class AutomationDetailViewModel: ObservableObject {
                 .eq("id", value: automation.id)
                 .execute()
 
-            automation.status = newStatus
+            // Update local state by creating new instance
+            automation = Automation(
+                id: automation.id,
+                userId: automation.userId,
+                screenshotId: automation.screenshotId,
+                type: automation.type,
+                status: newStatus,
+                config: automation.config,
+                lastCheckedAt: automation.lastCheckedAt,
+                triggeredAt: automation.triggeredAt,
+                triggerData: automation.triggerData,
+                expiresAt: automation.expiresAt,
+                createdAt: automation.createdAt
+            )
         } catch {
             errorMessage = "Failed to update status: \(error.localizedDescription)"
         }
