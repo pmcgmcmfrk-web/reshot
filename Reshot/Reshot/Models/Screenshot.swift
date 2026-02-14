@@ -73,4 +73,9 @@ enum AnyCodable: Codable {
         if case .int(let v) = self { return Double(v) }
         return nil
     }
+
+    var boolValue: Bool? {
+        if case .bool(let v) = self { return v }
+        return nil
+    }
 }
