@@ -6,25 +6,12 @@ final class FeedViewModel: ObservableObject {
     @Published var screenshots: [Screenshot] = []
     @Published var selectedCategory: String? = nil
     @Published var isLoading = false
-    
-    var isDemoMode = false
 
     private var realtimeChannel: RealtimeChannelV2?
 
     func loadScreenshots() async {
         isLoading = true
 
-        if isDemoMode {
-            let all = DemoDataProvider.shared.screenshots
-            if let category = selectedCategory {
-                screenshots = all.filter { $0.category?.lowercased() == category.lowercased() }
-            } else {
-                screenshots = all
-            }
-            isLoading = false
-            return
-        }
-        
         do {
             let userId = try await SupabaseManager.shared.client.auth.session.user.id
 
@@ -65,8 +52,6 @@ final class FeedViewModel: ObservableObject {
     }
 
     func subscribeToRealtime() async {
-        guard !isDemoMode else { return }
-        
         do {
             let userId = try await SupabaseManager.shared.client.auth.session.user.id
 
@@ -106,6 +91,62 @@ final class FeedViewModel: ObservableObject {
             }
         } catch {
             print("Realtime error: \(error)")
+        }
+    }
+
+    func retryScreenshot(_ screenshot: Screenshot) async {
+        // Set status back to processing locally for immediate UI feedback
+        if let idx = screenshots.firstIndex(where: { $0.id == screenshot.id }) {
+            screenshots[idx] = Screenshot(
+                id: screenshot.id,
+                userId: screenshot.userId,
+                imagePath: screenshot.imagePath,
+                sourceApp: screenshot.sourceApp,
+                capturedAt: screenshot.capturedAt,
+                processedAt: nil,
+                status: "processing",
+                category: nil,
+                title: nil,
+                summary: nil,
+                extractedData: nil,
+                sourceUrl: nil,
+                createdAt: screenshot.createdAt
+            )
+        }
+
+        do {
+            // Delete the failed record and re-invoke the edge function
+            let userId = try await SupabaseManager.shared.client.auth.session.user.id
+            try await SupabaseManager.shared.client
+                .from("screenshots")
+                .delete()
+                .eq("id", value: screenshot.id)
+                .execute()
+
+            struct ProcessRequest: Encodable {
+                let imagePath: String
+                let sourceApp: String?
+                enum CodingKeys: String, CodingKey {
+                    case imagePath = "image_path"
+                    case sourceApp = "source_app"
+                }
+            }
+
+            try await SupabaseManager.shared.client.functions
+                .invoke(
+                    "process-screenshot",
+                    options: .init(body: ProcessRequest(
+                        imagePath: screenshot.imagePath,
+                        sourceApp: screenshot.sourceApp
+                    ))
+                )
+
+            // Reload to get the new record
+            await loadScreenshots()
+        } catch {
+            print("Retry failed: \(error)")
+            // Reload to show current state
+            await loadScreenshots()
         }
     }
 

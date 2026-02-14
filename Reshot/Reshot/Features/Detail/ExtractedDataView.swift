@@ -3,7 +3,6 @@ import SwiftUI
 struct ExtractedDataView: View {
     let data: [String: AnyCodable]
 
-    // Keys to skip (internal/dev fields)
     private let hiddenKeys: Set<String> = ["raw_text", "ocr_text", "debug", "confidence", "embedding", "url"]
 
     var body: some View {
@@ -29,7 +28,11 @@ struct ExtractedDataView: View {
         .padding(AppSpacing.cardPadding)
         .background(
             RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                .fill(AppColors.backgroundTertiary)
+                .fill(.ultraThinMaterial)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
+                .stroke(.white.opacity(0.1), lineWidth: 0.5)
         )
     }
 
@@ -146,48 +149,29 @@ struct ExtractedDataView: View {
     private func formatValue(key: String, value: AnyCodable?) -> String {
         guard let value else { return "\u{2014}" }
 
-        // Price formatting
         if key.contains("price") || key == "cost" || key == "total" {
-            if case .double(let d) = value {
-                return formatCurrency(d)
-            }
-            if case .int(let i) = value {
-                return formatCurrency(Double(i))
-            }
-            if case .string(let s) = value {
-                return s
-            }
+            if case .double(let d) = value { return formatCurrency(d) }
+            if case .int(let i) = value { return formatCurrency(Double(i)) }
+            if case .string(let s) = value { return s }
         }
 
-        // Date formatting
         if key.contains("date") || key == "departure_date" || key == "arrival_date" {
-            if case .string(let s) = value {
-                return formatDateString(s)
-            }
+            if case .string(let s) = value { return formatDateString(s) }
         }
 
-        // Discount formatting
         if key == "discount" {
-            if case .double(let d) = value {
-                return "\(Int(d))% off"
-            }
-            if case .int(let i) = value {
-                return "\(i)% off"
-            }
+            if case .double(let d) = value { return "\(Int(d))% off" }
+            if case .int(let i) = value { return "\(i)% off" }
         }
 
-        // Array formatting (e.g., ingredients)
         if case .array(let arr) = value {
             let items = arr.compactMap { item -> String? in
                 if case .string(let s) = item { return s }
                 return nil
             }
-            if !items.isEmpty {
-                return items.joined(separator: ", ")
-            }
+            if !items.isEmpty { return items.joined(separator: ", ") }
         }
 
-        // Default
         switch value {
         case .string(let s): return s
         case .double(let d):

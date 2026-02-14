@@ -40,18 +40,13 @@ extension Notification.Name {
 struct ReshotApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
-    private var isDemoMode = false  // FORCED off for real data testing
     @State private var isAuthenticated = false
     @State private var isCheckingAuth = true
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if isDemoMode {
-                    // Demo mode — skip auth and onboarding
-                    ContentView()
-                        .environment(\.isDemoMode, true)
-                } else if !hasCompletedOnboarding {
+                if !hasCompletedOnboarding {
                     OnboardingView()
                 } else if isCheckingAuth {
                     ZStack {
@@ -61,7 +56,6 @@ struct ReshotApp: App {
                     }
                 } else if isAuthenticated {
                     ContentView()
-                        .environment(\.isDemoMode, false)
                 } else {
                     AuthView()
                 }
@@ -70,7 +64,6 @@ struct ReshotApp: App {
                 SupabaseManager.shared.client.handle(url)
             }
             .task {
-                guard !isDemoMode else { return }
                 UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
                 await checkAuth()
                 for await (event, _) in SupabaseManager.shared.client.auth.authStateChanges {
@@ -112,15 +105,3 @@ struct ReshotApp: App {
     }
 }
 
-// MARK: - Demo Mode Environment Key
-
-private struct DemoModeKey: EnvironmentKey {
-    static let defaultValue = false
-}
-
-extension EnvironmentValues {
-    var isDemoMode: Bool {
-        get { self[DemoModeKey.self] }
-        set { self[DemoModeKey.self] = newValue }
-    }
-}

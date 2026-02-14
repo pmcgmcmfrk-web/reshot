@@ -448,36 +448,87 @@ Deno.serve(async (req) => {
       while (iteration < MAX_ITERATIONS) {
         iteration++;
 
-        // Stream thinking event
-        await sseEvent(writer, "thinking", {
+        await sseEvent(writer, "status", {
           content:
             iteration === 1
               ? "Analyzing your request..."
               : "Processing results...",
         });
 
-        const response = await anthropic.messages.create({
-          model: "claude-opus-4-6-20260205",
+        // Use streaming API for real-time text delivery
+        const stream = anthropic.messages.stream({
+          model: "claude-sonnet-4-5-20250929",
           max_tokens: 2048,
           system: buildSystemPrompt(screenshotContext),
           messages,
           tools,
         });
 
-        // Process response content blocks
-        const assistantContent: Anthropic.ContentBlock[] = response.content;
+        // Collect tool_use blocks as they complete
         const toolUseBlocks: Anthropic.ToolUseBlock[] = [];
+        // Track current tool_use being built from deltas
+        let currentToolName: string | null = null;
+        let currentToolId: string | null = null;
+        let currentToolJsonChunks: string[] = [];
 
-        for (const block of assistantContent) {
-          if (block.type === "text" && block.text) {
-            await sseEvent(writer, "text", { content: block.text });
-          } else if (block.type === "tool_use") {
-            toolUseBlocks.push(block);
+        for await (const event of stream) {
+          switch (event.type) {
+            case "content_block_start": {
+              const block = event.content_block;
+              if (block.type === "tool_use") {
+                currentToolName = block.name;
+                currentToolId = block.id;
+                currentToolJsonChunks = [];
+                await sseEvent(writer, "tool_start", {
+                  tool: block.name,
+                  description: describeToolStart(block.name),
+                });
+              }
+              break;
+            }
+
+            case "content_block_delta": {
+              const delta = event.delta;
+              if (delta.type === "text_delta") {
+                // Stream text chunk to client immediately
+                await sseEvent(writer, "text", { content: delta.text });
+              } else if (delta.type === "input_json_delta") {
+                currentToolJsonChunks.push(delta.partial_json);
+              }
+              break;
+            }
+
+            case "content_block_stop": {
+              // If we were building a tool_use block, finalize it
+              if (currentToolName && currentToolId) {
+                const inputJson = currentToolJsonChunks.join("");
+                let parsedInput = {};
+                try {
+                  parsedInput = JSON.parse(inputJson);
+                } catch {
+                  // partial json — ignore
+                }
+                toolUseBlocks.push({
+                  type: "tool_use",
+                  id: currentToolId,
+                  name: currentToolName,
+                  input: parsedInput,
+                } as Anthropic.ToolUseBlock);
+                currentToolName = null;
+                currentToolId = null;
+                currentToolJsonChunks = [];
+              }
+              break;
+            }
           }
         }
 
+        // Get the final assembled message for conversation history
+        const finalMessage = await stream.finalMessage();
+        const assistantContent = finalMessage.content;
+
         // If no tool calls, we're done
-        if (response.stop_reason !== "tool_use" || toolUseBlocks.length === 0) {
+        if (finalMessage.stop_reason !== "tool_use" || toolUseBlocks.length === 0) {
           break;
         }
 
@@ -485,17 +536,15 @@ Deno.serve(async (req) => {
         const toolResults: Anthropic.ToolResultBlockParam[] = [];
 
         for (const toolCall of toolUseBlocks) {
-          // Stream tool_call event
-          await sseEvent(writer, "tool_call", {
+          // Update tool description with actual input
+          await sseEvent(writer, "tool_start", {
             tool: toolCall.name,
-            input: toolCall.input,
             description: describeToolCall(
               toolCall.name,
               toolCall.input as Record<string, unknown>
             ),
           });
 
-          // Execute the tool
           const result = await executeTool(
             toolCall.name,
             toolCall.input as Record<string, unknown>,
@@ -503,13 +552,23 @@ Deno.serve(async (req) => {
             supabase
           );
 
-          // Stream tool_result event
           const parsedResult = JSON.parse(result);
-          await sseEvent(writer, "tool_result", {
+          const summary = summarizeToolResult(toolCall.name, parsedResult);
+
+          await sseEvent(writer, "tool_end", {
             tool: toolCall.name,
-            result: parsedResult,
-            summary: summarizeToolResult(toolCall.name, parsedResult),
+            summary,
+            success: !parsedResult.error,
           });
+
+          const widget = buildWidgetFromToolResult(
+            toolCall.name,
+            parsedResult,
+            toolCall.input as Record<string, unknown>
+          );
+          if (widget) {
+            await sseEvent(writer, "widget", { widget });
+          }
 
           toolResults.push({
             type: "tool_result",
@@ -532,7 +591,6 @@ Deno.serve(async (req) => {
         messages.push({ role: "user", content: toolResults });
       }
 
-      // Stream done event
       await sseEvent(writer, "done", { actions_taken: actionsTaken });
     } catch (error) {
       await sseEvent(writer, "error", { message: String(error) });
@@ -553,15 +611,34 @@ Deno.serve(async (req) => {
 
 // ─── Helpers ─────────────────────────────────────────────────
 
+function describeToolStart(name: string): string {
+  switch (name) {
+    case "web_search":
+      return "Searching the web...";
+    case "web_fetch":
+      return "Reading webpage...";
+    case "query_screenshots":
+      return "Browsing your screenshots...";
+    case "get_screenshot_detail":
+      return "Getting screenshot details...";
+    case "create_automation":
+      return "Creating automation...";
+    case "manage_collection":
+      return "Managing collection...";
+    default:
+      return `Using ${name}...`;
+  }
+}
+
 function describeToolCall(
   name: string,
   input: Record<string, unknown>
 ): string {
   switch (name) {
     case "web_search":
-      return `Searching the web for "${input.query}"`;
+      return `Searching for "${input.query}"`;
     case "web_fetch":
-      return `Reading content from ${input.url}`;
+      return `Reading ${input.url}`;
     case "query_screenshots":
       return input.search
         ? `Searching screenshots for "${input.search}"`
@@ -571,7 +648,7 @@ function describeToolCall(
     case "get_screenshot_detail":
       return "Getting screenshot details";
     case "create_automation":
-      return `Creating automation: ${input.description || input.type}`;
+      return `Creating: ${input.description || input.type}`;
     case "manage_collection":
       return input.action === "create"
         ? `Creating collection "${input.name}"`
@@ -601,10 +678,210 @@ function summarizeToolResult(
     case "get_screenshot_detail":
       return "Screenshot details loaded";
     case "create_automation":
-      return "Automation created successfully";
+      return "Automation created";
     case "manage_collection":
       return result.message as string || "Collection updated";
     default:
       return "Done";
   }
+}
+
+function buildWidgetFromToolResult(
+  name: string,
+  result: Record<string, unknown>,
+  input: Record<string, unknown>
+): Record<string, unknown> | null {
+  if (result.error) return null;
+
+  switch (name) {
+    case "query_screenshots":
+      return buildScreenshotResultsWidget(result, input);
+    case "web_search":
+      return buildWebResultsWidget(result);
+    case "get_screenshot_detail":
+      return buildScreenshotDetailWidget(result);
+    case "create_automation":
+      return buildActionWidget("Automation created", result.message as string);
+    case "manage_collection":
+      return buildActionWidget("Collection updated", result.message as string);
+    default:
+      return null;
+  }
+}
+
+function buildScreenshotResultsWidget(
+  result: Record<string, unknown>,
+  input: Record<string, unknown>
+): Record<string, unknown> | null {
+  const screenshots = Array.isArray(result.screenshots)
+    ? (result.screenshots as Array<Record<string, unknown>>)
+    : [];
+  if (screenshots.length === 0) return null;
+
+  const category = typeof input.category === "string"
+    ? input.category
+    : null;
+  const count = typeof result.count === "number"
+    ? result.count
+    : screenshots.length;
+
+  return {
+    id: crypto.randomUUID(),
+    type: "screenshot_results",
+    title: category
+      ? `${titleCase(category)} Screenshots`
+      : "Screenshot Matches",
+    subtitle: `Found ${count} screenshot${count === 1 ? "" : "s"}`,
+    items: screenshots.slice(0, 8).map((s) => screenshotToWidgetItem(s)),
+  };
+}
+
+function buildWebResultsWidget(
+  result: Record<string, unknown>
+): Record<string, unknown> | null {
+  const results = Array.isArray(result.results)
+    ? (result.results as Array<Record<string, unknown>>)
+    : [];
+  if (results.length === 0) return null;
+
+  return {
+    id: crypto.randomUUID(),
+    type: "web_results",
+    title: "Web Results",
+    subtitle: typeof result.query === "string"
+      ? `for "${result.query}"`
+      : `Found ${results.length} result${results.length === 1 ? "" : "s"}`,
+    items: results.slice(0, 5).map((r, index) => {
+      const url = asString(r.url);
+      const domain = url ? extractDomain(url) : "";
+      const chips = [domain].filter(Boolean);
+      return {
+        id: asString(r.url) || asString(r.title) || `web-${index}`,
+        title: asString(r.title) || "Untitled result",
+        subtitle: asString(r.snippet),
+        chips,
+        url,
+      };
+    }),
+  };
+}
+
+function buildScreenshotDetailWidget(
+  result: Record<string, unknown>
+): Record<string, unknown> | null {
+  if (!result.id) return null;
+  const item = screenshotToWidgetItem(result);
+  return {
+    id: crypto.randomUUID(),
+    type: "screenshot_detail",
+    title: "Screenshot Details",
+    subtitle: item.category
+      ? `Category: ${titleCase(item.category)}`
+      : undefined,
+    items: [item],
+  };
+}
+
+function buildActionWidget(
+  title: string,
+  message?: string
+): Record<string, unknown> {
+  return {
+    id: crypto.randomUUID(),
+    type: "action_result",
+    title,
+    subtitle: message,
+    items: [],
+  };
+}
+
+function screenshotToWidgetItem(
+  screenshot: Record<string, unknown>
+): Record<string, unknown> {
+  const extracted = (screenshot.extracted_data &&
+      typeof screenshot.extracted_data === "object" &&
+      !Array.isArray(screenshot.extracted_data))
+    ? (screenshot.extracted_data as Record<string, unknown>)
+    : {};
+
+  const chips = buildScreenshotChips(extracted);
+  const fallbackId = asString(screenshot.title) || crypto.randomUUID();
+
+  return {
+    id: asString(screenshot.id) || fallbackId,
+    title: asString(screenshot.title) || "Untitled screenshot",
+    subtitle: asString(screenshot.summary),
+    category: asString(screenshot.category),
+    chips,
+    url: asString(screenshot.source_url) || asString(extracted.url),
+  };
+}
+
+function buildScreenshotChips(
+  extracted: Record<string, unknown>
+): string[] {
+  const preferredKeys = [
+    "price",
+    "current_price",
+    "retailer",
+    "brand",
+    "rating",
+    "size",
+    "date",
+    "departure_time",
+    "venue",
+    "total",
+    "reading_time",
+  ];
+
+  const labels: Record<string, string> = {
+    price: "Price",
+    current_price: "Price",
+    retailer: "Store",
+    brand: "Brand",
+    rating: "Rating",
+    size: "Size",
+    date: "Date",
+    departure_time: "Departs",
+    venue: "Venue",
+    total: "Total",
+    reading_time: "Read",
+  };
+
+  const chips: string[] = [];
+  for (const key of preferredKeys) {
+    const raw = extracted[key];
+    if (raw == null) continue;
+    const value = asString(raw);
+    if (!value) continue;
+    chips.push(`${labels[key] || titleCase(key)} ${value}`);
+    if (chips.length >= 3) break;
+  }
+
+  return chips;
+}
+
+function asString(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  return "";
+}
+
+function extractDomain(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+function titleCase(value: string): string {
+  return value
+    .replace(/_/g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word[0].toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
 }

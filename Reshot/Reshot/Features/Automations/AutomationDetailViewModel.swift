@@ -22,8 +22,20 @@ final class AutomationDetailViewModel: ObservableObject {
                 .eq("id", value: automation.id)
                 .execute()
 
-            // Update local state
-            automation.config = config
+            // Update local state by creating new instance
+            automation = Automation(
+                id: automation.id,
+                userId: automation.userId,
+                screenshotId: automation.screenshotId,
+                type: automation.type,
+                status: automation.status,
+                config: config,
+                lastCheckedAt: automation.lastCheckedAt,
+                triggeredAt: automation.triggeredAt,
+                triggerData: automation.triggerData,
+                expiresAt: automation.expiresAt,
+                createdAt: automation.createdAt
+            )
             isLoading = false
             return true
         } catch {

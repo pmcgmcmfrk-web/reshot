@@ -16,142 +16,185 @@ struct ScreenshotCard: View {
             onTap()
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                // Thumbnail
-                if screenshot.status != "done" {
-                    processingImage
-                } else if isDemoImage {
-                    DemoThumbnail(path: screenshot.imagePath)
-                        .clipShape(
-                            UnevenRoundedRectangle(
-                                topLeadingRadius: AppSpacing.smallCornerRadius,
-                                bottomLeadingRadius: 0,
-                                bottomTrailingRadius: 0,
-                                topTrailingRadius: AppSpacing.smallCornerRadius
-                            )
-                        )
-                } else {
-                    StorageImage(path: screenshot.imagePath) {
-                        placeholder
-                    }
-                    .aspectRatio(3.0/4.0, contentMode: .fill)
-                    .frame(maxWidth: .infinity)
-                    .clipped()
+                // Image
+                cardImage
                     .clipShape(
                         UnevenRoundedRectangle(
-                            topLeadingRadius: AppSpacing.smallCornerRadius,
-                            bottomLeadingRadius: 0,
-                            bottomTrailingRadius: 0,
-                            topTrailingRadius: AppSpacing.smallCornerRadius
+                            topLeadingRadius: 16,
+                            bottomLeadingRadius: 4,
+                            bottomTrailingRadius: 4,
+                            topTrailingRadius: 16
                         )
                     )
-                }
 
                 // Info section
-                VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                    // Category badge + timestamp
-                    HStack {
-                        if let category = screenshot.category {
-                            CategoryBadge(category: category)
-                        }
-                        Spacer()
-                        Text(timeAgo(screenshot.createdAt ?? Date()))
-                            .font(AppTypography.caption)
-                            .foregroundColor(AppColors.textTertiary)
-                    }
-
-                    // Title
-                    if screenshot.status != "done" {
-                        Text("Analyzing...")
-                            .font(AppTypography.cardTitle)
-                            .foregroundColor(AppColors.textPrimary.opacity(0.6))
-                    } else {
-                        Text(screenshot.title ?? "Screenshot")
-                            .font(AppTypography.cardTitle)
-                            .foregroundColor(AppColors.textPrimary)
-                            .lineLimit(2)
-                    }
-
-                    // Subtitle
-                    if let data = screenshot.extractedData {
-                        let subtitle = extractSubtitle(data: data, category: screenshot.category)
-                        if !subtitle.isEmpty {
-                            Text(subtitle)
-                                .font(AppTypography.body)
-                                .foregroundColor(AppColors.textSecondary)
-                                .lineLimit(1)
-                        }
-                    }
-                }
-                .padding(AppSpacing.cardPadding)
+                infoSection
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CardButtonStyle())
         .background(
-            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(AppColors.cardBackground)
         )
-        .shadow(
-            color: colorScheme == .dark ? .clear : .black.opacity(0.08),
-            radius: 8, y: 2
-        )
         .overlay(
-            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(
-                    colorScheme == .dark ? AppColors.separator : .clear,
+                    AppColors.separator.opacity(colorScheme == .dark ? 0.32 : 0.2),
                     lineWidth: 0.5
                 )
         )
-        .clipShape(RoundedRectangle(cornerRadius: AppSpacing.cornerRadius))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .shadow(
+            color: colorScheme == .dark ? .clear : .black.opacity(0.08),
+            radius: 8, y: 3
+        )
+    }
+
+    // MARK: - Card Image
+
+    @ViewBuilder
+    private var cardImage: some View {
+        if screenshot.status == "failed" {
+            failedImage
+        } else if screenshot.status != "done" {
+            processingImage
+        } else if isDemoImage {
+            DemoThumbnail(path: screenshot.imagePath)
+        } else {
+            StorageImage(path: screenshot.imagePath, contentMode: .fill) {
+                imagePlaceholder
+            }
+            .frame(maxWidth: .infinity)
+            .aspectRatio(3.0/4.0, contentMode: .fit)
+            .clipped()
+        }
+    }
+
+    // MARK: - Info Section
+
+    private var infoSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center) {
+                if let category = screenshot.category, screenshot.status == "done" {
+                    CategoryBadge(category: category)
+                }
+                Spacer()
+                Text(timeAgo(screenshot.createdAt ?? Date()))
+                    .font(AppTypography.caption2)
+                    .foregroundColor(AppColors.textTertiary)
+            }
+
+            if screenshot.status == "failed" {
+                Text("Analysis failed")
+                    .font(AppTypography.cardTitle)
+                    .foregroundColor(AppColors.danger)
+            } else if screenshot.status != "done" {
+                HStack(spacing: 6) {
+                    ProgressView()
+                        .scaleEffect(0.7)
+                        .tint(AppColors.accentPrimary)
+                    Text("Analyzing...")
+                        .font(AppTypography.cardTitle)
+                        .foregroundColor(AppColors.textSecondary)
+                }
+            } else {
+                Text(screenshot.title ?? "Screenshot")
+                    .font(AppTypography.cardTitle)
+                    .foregroundColor(AppColors.textPrimary)
+                    .lineLimit(2)
+            }
+
+            if screenshot.status == "done", let data = screenshot.extractedData {
+                let subtitle = extractSubtitle(data: data, category: screenshot.category)
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(AppTypography.caption)
+                        .foregroundColor(AppColors.textSecondary)
+                        .lineLimit(1)
+                }
+            }
+        }
+        .padding(.horizontal, AppSpacing.md)
+        .padding(.top, 10)
+        .padding(.bottom, AppSpacing.md)
+    }
+
+    // MARK: - Failed State
+
+    private var failedImage: some View {
+        ZStack {
+            LinearGradient(
+                colors: colorScheme == .dark
+                    ? [Color.red.opacity(0.24), Color.red.opacity(0.14)]
+                    : [Color.red.opacity(0.14), Color.red.opacity(0.08)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
+            VStack(spacing: 8) {
+                ZStack {
+                    Circle()
+                        .fill(AppColors.danger.opacity(0.15))
+                        .frame(width: 48, height: 48)
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundColor(AppColors.danger.opacity(0.7))
+                }
+                Text("Tap to retry")
+                    .font(AppTypography.caption)
+                    .foregroundColor(
+                        colorScheme == .dark
+                            ? .white.opacity(0.4)
+                            : AppColors.danger.opacity(0.6)
+                    )
+            }
+        }
+        .aspectRatio(3.0/4.0, contentMode: .fit)
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Processing State
 
     private var processingImage: some View {
         ZStack {
-            // Dark base
-            LinearGradient(
-                colors: [Color(hex: "1A1A2E"), Color(hex: "16213E")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-
-            // Animated skeleton lines
-            VStack(alignment: .leading, spacing: 10) {
-                SkeletonLine(widthFraction: 0.6)
-                SkeletonLine(widthFraction: 0.85)
-                SkeletonLine(widthFraction: 0.45)
+            // Background — AI generated image or gradient fallback
+            if let img = UIImage(named: "AnalyzingPlaceholder") {
+                Image(uiImage: img)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                LinearGradient(
+                    colors: [AppColors.backgroundSecondary, AppColors.backgroundTertiary],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
             }
-            .padding(AppSpacing.lg)
 
-            // Scanning indicator
+            // Scan line animation
+            ScanLineOverlay()
+
+            // Centered icon
             VStack(spacing: 6) {
-                Image(systemName: "viewfinder")
-                    .font(.system(size: 28, weight: .ultraLight))
-                    .foregroundColor(.white.opacity(0.4))
-                Text("Analyzing")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(.white.opacity(0.35))
+                Image(systemName: "sparkle.magnifyingglass")
+                    .font(.system(size: 24, weight: .light))
+                    .foregroundColor(.white.opacity(0.7))
+                    .symbolEffect(.pulse, options: .repeating)
             }
         }
         .aspectRatio(3.0/4.0, contentMode: .fit)
         .frame(maxWidth: .infinity)
         .clipped()
-        .clipShape(
-            UnevenRoundedRectangle(
-                topLeadingRadius: AppSpacing.smallCornerRadius,
-                bottomLeadingRadius: 0,
-                bottomTrailingRadius: 0,
-                topTrailingRadius: AppSpacing.smallCornerRadius
-            )
-        )
     }
 
-    // MARK: - Placeholder
-
-    private var placeholder: some View {
-        Rectangle()
-            .fill(AppColors.backgroundSecondary)
-            .aspectRatio(3.0/4.0, contentMode: .fit)
+    private var imagePlaceholder: some View {
+        ZStack {
+            Rectangle()
+                .fill(Color(.systemGray6))
+            Image(systemName: "photo")
+                .font(.system(size: 24, weight: .light))
+                .foregroundColor(AppColors.textTertiary)
+        }
+        .aspectRatio(3.0/4.0, contentMode: .fit)
     }
 
     // MARK: - Helpers
@@ -161,8 +204,8 @@ struct ScreenshotCard: View {
         switch category {
         case "product":
             let retailer = data["retailer"]?.stringValue ?? ""
-            let price = data["price"]?.stringValue ?? ""
-            return [retailer, price].filter { !$0.isEmpty }.joined(separator: " · ")
+            let price = data["price"]?.stringValue ?? data["current_price"]?.stringValue ?? ""
+            return [retailer, formatPriceShort(price)].filter { !$0.isEmpty }.joined(separator: " · ")
         case "flight":
             let airline = data["airline"]?.stringValue ?? ""
             let route = [data["departure"]?.stringValue, data["arrival"]?.stringValue]
@@ -189,41 +232,72 @@ struct ScreenshotCard: View {
         }
     }
 
+    private func formatPriceShort(_ raw: String) -> String {
+        if raw.isEmpty { return "" }
+        let pattern = #"\$[\d,]+(?:\.\d{2})?"#
+        if let regex = try? NSRegularExpression(pattern: pattern),
+           let match = regex.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)),
+           let range = Range(match.range, in: raw) {
+            return String(raw[range])
+        }
+        if raw.count > 15 { return String(raw.prefix(12)) + "..." }
+        return raw
+    }
+
     private func timeAgo(_ date: Date) -> String {
         let interval = Date().timeIntervalSince(date)
         if interval < 60 { return "Just now" }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .short
-        return formatter.localizedString(for: date, relativeTo: Date())
+        if interval < 3600 {
+            let mins = Int(interval / 60)
+            return "\(mins) min. ago"
+        }
+        if interval < 86400 {
+            let hours = Int(interval / 3600)
+            return "\(hours)h ago"
+        }
+        let days = Int(interval / 86400)
+        return "\(days)d ago"
     }
 }
 
-// MARK: - Skeleton Line (for processing card)
+// MARK: - Card Button Style
 
-private struct SkeletonLine: View {
-    let widthFraction: CGFloat
-    @State private var shimmer = false
+private struct CardButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
+// MARK: - Scan Line Animation
+
+private struct ScanLineOverlay: View {
+    @State private var offset: CGFloat = -0.3
 
     var body: some View {
         GeometryReader { geo in
-            RoundedRectangle(cornerRadius: 4)
+            Rectangle()
                 .fill(
                     LinearGradient(
                         colors: [
-                            .white.opacity(0.06),
-                            .white.opacity(0.12),
-                            .white.opacity(0.06)
+                            .clear,
+                            Color(hex: "7C5CFC").opacity(0.3),
+                            .white.opacity(0.15),
+                            Color(hex: "7C5CFC").opacity(0.3),
+                            .clear
                         ],
-                        startPoint: .init(x: shimmer ? 1 : -1, y: 0.5),
-                        endPoint: .init(x: shimmer ? 2 : 0, y: 0.5)
+                        startPoint: .top,
+                        endPoint: .bottom
                     )
                 )
-                .frame(width: geo.size.width * widthFraction, height: 10)
+                .frame(height: 40)
+                .offset(y: geo.size.height * offset)
+                .blur(radius: 6)
         }
-        .frame(height: 10)
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: false)) {
-                shimmer = true
+            withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
+                offset = 1.1
             }
         }
     }

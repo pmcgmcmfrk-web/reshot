@@ -509,4 +509,111 @@ final class DemoDataProvider {
     func screenshotTitle(for screenshotId: UUID) -> String {
         screenshot(for: screenshotId)?.title ?? "Unknown"
     }
+
+    // MARK: - Collections Helpers
+
+    func screenshotsForCategory(_ category: String) -> [Screenshot] {
+        screenshots.filter { $0.category?.lowercased() == category.lowercased() && $0.status == "done" }
+    }
+
+    /// Weekly delta: how many screenshots were added in the last 7 days for a category
+    func weeklyDelta(for category: String) -> Int {
+        let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+        return screenshotsForCategory(category).filter { ($0.createdAt ?? Date.distantPast) > weekAgo }.count
+    }
+
+    // MARK: - Weekly Digest
+
+    struct DigestHighlight {
+        let icon: String
+        let text: String
+    }
+
+    var demoDigest: (summary: String, highlights: [DigestHighlight]) {
+        let total = screenshots.filter { $0.status == "done" }.count
+        let categories = Set(screenshots.compactMap { $0.category }).count
+        let summary = "You captured \(total) screenshots this week across \(categories) categories."
+        let highlights = [
+            DigestHighlight(icon: "chart.line.downtrend.xyaxis", text: "AirPods Pro 2 dropped to $219 (12% off)"),
+            DigestHighlight(icon: "doc.text", text: "3 articles about React & TypeScript"),
+            DigestHighlight(icon: "airplane", text: "Upcoming flight to Munich in 14 days"),
+        ]
+        return (summary, highlights)
+    }
+
+    // MARK: - AI Suggestion
+
+    struct AISuggestion: Identifiable {
+        let id = UUID()
+        let name: String
+        let reason: String
+        let categories: [String]
+        let screenshotIds: [UUID]
+    }
+
+    var demoSuggestion: AISuggestion {
+        AISuggestion(
+            name: "Munich Trip Planning",
+            reason: "Combines your flight booking, event tickets, and a recipe you saved — looks like you're planning a trip",
+            categories: ["flight", "event", "recipe"],
+            screenshotIds: [
+                UUID(uuidString: "10000000-0000-0000-0000-000000000003")!,
+                UUID(uuidString: "10000000-0000-0000-0000-000000000008")!,
+                UUID(uuidString: "10000000-0000-0000-0000-000000000007")!,
+            ]
+        )
+    }
+
+    // MARK: - Collection Insights
+
+    struct CollectionInsight: Identifiable {
+        let id = UUID()
+        let icon: String
+        let title: String
+        let value: String
+    }
+
+    func insightsForCategory(_ category: String) -> [CollectionInsight] {
+        let items = screenshotsForCategory(category)
+        switch category {
+        case "product":
+            let prices = items.compactMap { $0.extractedData?["price"]?.stringValue }
+            let total = prices.compactMap { str -> Double? in
+                let cleaned = str.components(separatedBy: CharacterSet(charactersIn: "0123456789.").inverted).joined()
+                return Double(cleaned)
+            }.reduce(0, +)
+            return [
+                CollectionInsight(icon: "tag", title: "Total Tracked", value: String(format: "$%.2f", total)),
+                CollectionInsight(icon: "chart.line.downtrend.xyaxis", title: "Price Drops", value: "1 product dropped"),
+            ]
+        case "article":
+            let times = items.compactMap { $0.extractedData?["reading_time"]?.stringValue }
+            let totalMin = times.compactMap { str -> Int? in
+                let cleaned = str.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+                return Int(cleaned)
+            }.reduce(0, +)
+            let topics = items.compactMap { $0.extractedData?["topic"]?.stringValue }.joined(separator: ", ")
+            return [
+                CollectionInsight(icon: "clock", title: "Reading Time", value: "\(totalMin) min total"),
+                CollectionInsight(icon: "text.magnifyingglass", title: "Topics", value: topics.isEmpty ? "Various" : String(topics.prefix(40))),
+            ]
+        case "flight":
+            if let flight = items.first {
+                let date = flight.extractedData?["date"]?.stringValue ?? "Soon"
+                return [
+                    CollectionInsight(icon: "airplane.departure", title: "Next Trip", value: date),
+                ]
+            }
+            return []
+        case "receipt":
+            let totals = items.compactMap { $0.extractedData?["total"]?.stringValue }
+            return [
+                CollectionInsight(icon: "sterlingsign.circle", title: "Spending", value: totals.first ?? "—"),
+            ]
+        default:
+            return [
+                CollectionInsight(icon: "sparkles", title: "Activity", value: "\(items.count) items saved"),
+            ]
+        }
+    }
 }

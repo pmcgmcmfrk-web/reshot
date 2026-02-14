@@ -3,7 +3,6 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var screenshotMonitor = ScreenshotMonitor()
     @StateObject private var automationsViewModel = AutomationsViewModel()
-    @Environment(\.isDemoMode) private var isDemoMode
     @State private var selectedTab = 0
 
     var body: some View {
@@ -41,9 +40,7 @@ struct ContentView: View {
             UITabBar.appearance().scrollEdgeAppearance = appearance
             UITabBar.appearance().standardAppearance = appearance
 
-            if !isDemoMode {
-                screenshotMonitor.startMonitoring()
-            }
+            screenshotMonitor.startMonitoring()
         }
         .onChange(of: selectedTab) { _, newTab in
             if newTab == 2 {

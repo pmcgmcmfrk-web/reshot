@@ -2,9 +2,10 @@ import SwiftUI
 
 struct CollectionsView: View {
     @StateObject private var viewModel = CollectionsViewModel()
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.isDemoMode) private var isDemoMode
-    @State private var showInsightSummary = false
+    @State private var showDigestSheet = false
+    @State private var showSearch = false
+    @State private var searchText = ""
+    @State private var showSuggestion = true
 
     private let columns = [
         GridItem(.flexible(), spacing: AppSpacing.cardGap),
@@ -17,27 +18,63 @@ struct CollectionsView: View {
                 AppColors.background.ignoresSafeArea()
 
                 if viewModel.collections.isEmpty && !viewModel.isLoading {
-                    VStack(spacing: AppSpacing.lg) {
-                        Image(systemName: "folder")
-                            .font(.system(size: 48))
-                            .foregroundColor(AppColors.textTertiary)
-                        Text("Smart collections appear\nautomatically as you save screenshots")
-                            .font(AppTypography.body)
-                            .foregroundColor(AppColors.textSecondary)
-                            .multilineTextAlignment(.center)
-                    }
+                    emptyState
                 } else {
                     ScrollView {
-                        VStack(spacing: AppSpacing.md) {
-                            // AI Insight Banner (demo mode)
-                            if isDemoMode {
-                                AIInsightBanner(showSummary: $showInsightSummary)
+                        VStack(spacing: AppSpacing.lg) {
+                            // Search bar (expandable)
+                            if showSearch {
+                                searchBar
                                     .padding(.horizontal, AppSpacing.lg)
+                                    .transition(.move(edge: .top).combined(with: .opacity))
                             }
-                            
+
+                            // Weekly Digest card — always show when we have data
+                            if !viewModel.collections.isEmpty && searchText.isEmpty {
+                                WeeklyDigestCard(
+                                    summary: viewModel.digestSummary,
+                                    highlights: viewModel.digestHighlights,
+                                    showDigestSheet: $showDigestSheet
+                                )
+                                .padding(.horizontal, AppSpacing.lg)
+                                .transition(.opacity)
+                            }
+
+                            // AI Suggestion card
+                            if showSuggestion && searchText.isEmpty,
+                               let suggestion = viewModel.aiSuggestion {
+                                AISuggestionCard(
+                                    suggestion: suggestion,
+                                    onAccept: {
+                                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                                            viewModel.acceptSuggestion(suggestion)
+                                            showSuggestion = false
+                                        }
+                                    },
+                                    onDismiss: {
+                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                            showSuggestion = false
+                                        }
+                                    }
+                                )
+                                .padding(.horizontal, AppSpacing.lg)
+                                .transition(.asymmetric(
+                                    insertion: .scale(scale: 0.95).combined(with: .opacity),
+                                    removal: .scale(scale: 0.9).combined(with: .opacity)
+                                ))
+                            }
+
+                            // Smart Collections Grid
                             LazyVGrid(columns: columns, spacing: AppSpacing.cardGap) {
-                                ForEach(viewModel.collections) { collection in
-                                    CollectionCard(collection: collection)
+                                ForEach(filteredCollections) { collection in
+                                    NavigationLink(value: collection) {
+                                        SmartCollectionCard(
+                                            collection: collection,
+                                            screenshots: viewModel.screenshotsForCollection(collection),
+                                            weeklyDelta: viewModel.weeklyDelta(for: collection)
+                                        )
+                                    }
+                                    .buttonStyle(CardPressStyle())
                                 }
                             }
                             .padding(.horizontal, AppSpacing.lg)
@@ -48,243 +85,209 @@ struct CollectionsView: View {
                 }
             }
             .navigationTitle("Collections")
-        }
-        .task {
-            viewModel.isDemoMode = isDemoMode
-            await viewModel.loadCollections()
-        }
-        .sheet(isPresented: $showInsightSummary) {
-            ArticleSummarySheet()
-        }
-    }
-}
-
-// MARK: - AI Insight Banner
-
-struct AIInsightBanner: View {
-    @Binding var showSummary: Bool
-    @Environment(\.colorScheme) private var colorScheme
-    
-    var body: some View {
-        Button {
-            showSummary = true
-        } label: {
-            HStack(spacing: 0) {
-                Rectangle()
-                    .fill(AppColors.accentPrimary)
-                    .frame(width: 3)
-                
-                VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    HStack(spacing: 4) {
-                        Text("✨")
-                        Text("You saved 3 articles about")
-                            .font(AppTypography.body)
-                            .foregroundColor(AppColors.textPrimary)
-                    }
-                    Text("\"React & TypeScript\" this week")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(AppColors.textPrimary)
-                    
-                    Text("View Summary →")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(AppColors.accentPrimary)
-                }
-                .padding(AppSpacing.cardPadding)
-                
-                Spacer()
-            }
-        }
-        .buttonStyle(.plain)
-        .background(
-            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .fill(AppColors.accentPrimary.opacity(colorScheme == .dark ? 0.08 : 0.05))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .stroke(AppColors.accentPrimary.opacity(0.2), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: AppSpacing.cornerRadius))
-    }
-}
-
-// MARK: - Article Summary Sheet
-
-struct ArticleSummarySheet: View {
-    @Environment(\.dismiss) private var dismiss
-    
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                    // Header
-                    VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                        Text("📚 Article Summary")
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundColor(AppColors.textPrimary)
-                        Text("3 articles about React & TypeScript")
-                            .font(AppTypography.body)
-                            .foregroundColor(AppColors.textSecondary)
-                    }
-                    
-                    Divider()
-                    
-                    // Key takeaways
-                    VStack(alignment: .leading, spacing: AppSpacing.md) {
-                        Text("Key Takeaways")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundColor(AppColors.textPrimary)
-                        
-                        TakeawayRow(number: 1, text: "React Server Components are becoming the default rendering model, enabling streaming and selective hydration for better performance.")
-                        TakeawayRow(number: 2, text: "TypeScript 5.0's new decorator support fundamentally changes how we write component patterns and metadata.")
-                        TakeawayRow(number: 3, text: "Compound components and custom hooks remain the gold standard for building scalable, reusable UI libraries.")
-                    }
-                    
-                    Divider()
-                    
-                    // Sources
-                    VStack(alignment: .leading, spacing: AppSpacing.md) {
-                        Text("Sources")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundColor(AppColors.textPrimary)
-                        
-                        SourceRow(title: "React Server Components: A Complete Guide", author: "Dan Abramov", publication: "Medium")
-                        SourceRow(title: "What's New in TypeScript 5.0", author: "Matt Pocock", publication: "dev.to")
-                        SourceRow(title: "Advanced React Patterns 2026", author: "Kent C. Dodds", publication: "kentcdodds.com")
-                    }
-                    
-                    Divider()
-                    
-                    // Points of disagreement
-                    VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                        Text("⚡ Points of Disagreement")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundColor(AppColors.textPrimary)
-                        
-                        Text("Dan Abramov advocates for server-first rendering by default, while Kent C. Dodds emphasizes that client-side compound components still offer superior composability for complex UI interactions. Both approaches are valid depending on your app's architecture.")
-                            .font(AppTypography.body)
-                            .foregroundColor(AppColors.textSecondary)
-                    }
-                }
-                .padding(AppSpacing.lg)
-            }
-            .background(AppColors.background)
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { dismiss() }
-                        .foregroundColor(AppColors.accentPrimary)
+                    Button {
+                        withAnimation(.spring(response: 0.3)) {
+                            showSearch.toggle()
+                            if !showSearch { searchText = "" }
+                        }
+                    } label: {
+                        Image(systemName: showSearch ? "xmark.circle.fill" : "magnifyingglass")
+                            .foregroundColor(AppColors.textSecondary)
+                    }
                 }
             }
+            .navigationDestination(for: ScreenshotCollection.self) { collection in
+                CollectionDetailView(
+                    collection: collection,
+                    screenshots: viewModel.screenshotsForCollection(collection)
+                )
+            }
+        }
+        .task {
+            await viewModel.loadCollections()
+            await viewModel.generateDigest()
+        }
+        .sheet(isPresented: $showDigestSheet) {
+            WeeklyDigestSheet(
+                summary: viewModel.digestSummary,
+                highlights: viewModel.digestHighlights
+            )
         }
     }
-}
 
-struct TakeawayRow: View {
-    let number: Int
-    let text: String
-    
-    var body: some View {
-        HStack(alignment: .top, spacing: AppSpacing.md) {
-            Text("\(number)")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
-                .frame(width: 24, height: 24)
-                .background(Circle().fill(AppColors.accentPrimary))
-            
-            Text(text)
+    // MARK: - Filtered collections (for search)
+
+    private var filteredCollections: [ScreenshotCollection] {
+        guard !searchText.isEmpty else { return viewModel.collections }
+        let query = searchText.lowercased()
+        return viewModel.collections.filter {
+            $0.name.lowercased().contains(query) ||
+            ($0.category?.lowercased().contains(query) ?? false)
+        }
+    }
+
+    // MARK: - Search Bar
+
+    private var searchBar: some View {
+        HStack(spacing: AppSpacing.sm) {
+            Image(systemName: "magnifyingglass")
+                .foregroundColor(AppColors.textTertiary)
+            TextField("Search collections...", text: $searchText)
+                .font(AppTypography.body)
+                .foregroundColor(AppColors.textPrimary)
+        }
+        .padding(AppSpacing.md)
+        .background(
+            RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
+                .fill(AppColors.backgroundSecondary)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
+                .stroke(AppColors.separator.opacity(0.35), lineWidth: 0.5)
+        )
+    }
+
+    // MARK: - Empty State
+
+    private var emptyState: some View {
+        VStack(spacing: AppSpacing.lg) {
+            ZStack {
+                Circle()
+                    .fill(AppColors.backgroundSecondary)
+                    .frame(width: 80, height: 80)
+                Image(systemName: "folder")
+                    .font(.system(size: 32, weight: .thin))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(AppColors.accentPrimary)
+            }
+            Text("Smart collections appear\nautomatically as you save screenshots")
                 .font(AppTypography.body)
                 .foregroundColor(AppColors.textSecondary)
+                .multilineTextAlignment(.center)
         }
     }
 }
 
-struct SourceRow: View {
-    let title: String
-    let author: String
-    let publication: String
-    
-    var body: some View {
-        HStack(spacing: AppSpacing.md) {
-            Image(systemName: "doc.text.fill")
-                .foregroundColor(AppColors.accentSecondary)
-                .frame(width: 24)
-            
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(AppColors.textPrimary)
-                    .lineLimit(1)
-                Text("\(author) · \(publication)")
-                    .font(AppTypography.caption)
-                    .foregroundColor(AppColors.textSecondary)
-            }
-        }
-    }
-}
+// MARK: - Smart Collection Card
 
-struct CollectionCard: View {
+struct SmartCollectionCard: View {
     let collection: ScreenshotCollection
+    let screenshots: [Screenshot]
+    let weeklyDelta: Int
     @Environment(\.colorScheme) private var colorScheme
 
-    private var thumbnails: [String] {
-        DemoDataProvider.shared.thumbnailPaths(for: collection.category ?? "")
+    private var catColor: Color {
+        AppColors.categoryColor(collection.category ?? "other")
+    }
+
+    private var sfIcon: String {
+        switch (collection.category ?? "").lowercased() {
+        case "product", "products": return "bag.fill"
+        case "article", "articles": return "doc.text.fill"
+        case "flight", "travel": return "airplane"
+        case "recipe", "recipes": return "fork.knife"
+        case "event", "events": return "ticket.fill"
+        case "receipt", "finance": return "creditcard.fill"
+        default: return "square.grid.2x2.fill"
+        }
     }
 
     var body: some View {
-        VStack(spacing: AppSpacing.md) {
-            // Thumbnail preview area
+        VStack(spacing: 0) {
+            // Thumbnail mosaic
             ZStack {
-                RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                    .fill(AppColors.categoryColor(collection.category ?? "other").opacity(
-                        colorScheme == .dark ? 0.15 : 0.10
-                    ))
-                    .frame(height: 80)
+                catColor.opacity(colorScheme == .dark ? 0.15 : 0.08)
 
-                if thumbnails.isEmpty {
-                    Text(collection.icon ?? "📁")
-                        .font(.system(size: 32))
+                if screenshots.isEmpty {
+                    // Category icon fallback
+                    Image(systemName: sfIcon)
+                        .font(.system(size: 26, weight: .light))
+                        .foregroundStyle(catColor.opacity(0.5))
                 } else {
-                    HStack(spacing: 4) {
-                        ForEach(thumbnails.prefix(3), id: \.self) { path in
-                            DemoThumbnail(path: path)
-                                .aspectRatio(3.0/4.0, contentMode: .fill)
-                                .frame(height: 60)
-                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                    // Real screenshot thumbnails
+                    GeometryReader { geo in
+                        let thumbs = Array(screenshots.prefix(3))
+                        let thumbWidth = (geo.size.width - CGFloat(thumbs.count - 1) * 2) / CGFloat(thumbs.count)
+                        HStack(spacing: 2) {
+                            ForEach(thumbs) { screenshot in
+                                StorageImage(path: screenshot.imagePath, contentMode: .fill) {
+                                    catColor.opacity(colorScheme == .dark ? 0.2 : 0.1)
+                                }
+                                .aspectRatio(contentMode: .fill)
+                                .frame(width: thumbWidth, height: geo.size.height)
+                                .clipped()
+                            }
                         }
                     }
-                    .padding(.horizontal, 8)
                 }
             }
-            .frame(height: 80)
-            .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
+            .frame(height: 90)
+            .clipShape(
+                UnevenRoundedRectangle(
+                    topLeadingRadius: AppSpacing.cornerRadius,
+                    bottomLeadingRadius: 0,
+                    bottomTrailingRadius: 0,
+                    topTrailingRadius: AppSpacing.cornerRadius
+                )
+            )
 
-            VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                Text(collection.name)
-                    .font(AppTypography.cardTitle)
-                    .foregroundColor(AppColors.textPrimary)
-                    .lineLimit(1)
+            // Info bar
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(collection.name)
+                        .font(AppTypography.subheadline.weight(.semibold))
+                        .foregroundColor(AppColors.textPrimary)
+                        .lineLimit(1)
 
-                Text("\(collection.itemCount ?? 0) items")
-                    .font(AppTypography.caption)
-                    .foregroundColor(AppColors.textSecondary)
+                    HStack(spacing: 4) {
+                        let count = screenshots.isEmpty ? (collection.itemCount ?? 0) : screenshots.count
+                        Text("\(count) items")
+                            .font(AppTypography.caption)
+                            .foregroundColor(AppColors.textSecondary)
+
+                        if weeklyDelta > 0 {
+                            Text("+\(weeklyDelta)")
+                                .font(AppTypography.caption2.weight(.semibold))
+                                .foregroundColor(AppColors.success)
+                        }
+                    }
+                }
+                Spacer()
+                Image(systemName: sfIcon)
+                    .font(.system(size: 14, weight: .medium))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundColor(catColor.opacity(0.6))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, AppSpacing.cardPadding)
+            .padding(.vertical, 10)
         }
-        .padding(AppSpacing.cardPadding)
         .background(
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
                 .fill(AppColors.cardBackground)
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                .stroke(
+                    AppColors.separator.opacity(colorScheme == .dark ? 0.35 : 0.2),
+                    lineWidth: 0.5
+                )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: AppSpacing.cornerRadius))
         .shadow(
             color: colorScheme == .dark ? .clear : .black.opacity(0.06),
             radius: 6, y: 2
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .stroke(
-                    colorScheme == .dark ? AppColors.separator : .clear,
-                    lineWidth: 0.5
-                )
-        )
+    }
+}
+
+// MARK: - Card Press Style
+
+private struct CardPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }

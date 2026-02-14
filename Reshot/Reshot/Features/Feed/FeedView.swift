@@ -3,14 +3,15 @@ import SwiftUI
 struct FeedView: View {
     @StateObject private var viewModel = FeedViewModel()
     @EnvironmentObject private var screenshotMonitor: ScreenshotMonitor
-    @Environment(\.isDemoMode) private var isDemoMode
     @State private var selectedScreenshot: Screenshot?
     @State private var cardsAppeared = false
     @State private var showSettings = false
+    @State private var signOutError: String?
+    @State private var isSigningOut = false
 
     private let columns = [
-        GridItem(.flexible(), spacing: 8),
-        GridItem(.flexible(), spacing: 8)
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10)
     ]
 
     var body: some View {
@@ -26,28 +27,15 @@ struct FeedView: View {
                             Task { await viewModel.loadScreenshots() }
                         }
 
-                    // Processing indicator with batch progress
-                    if !isDemoMode && screenshotMonitor.isProcessing {
-                        HStack(spacing: AppSpacing.sm) {
-                            ProgressView()
-                                .tint(AppColors.accentPrimary)
-                            if let progress = screenshotMonitor.processingProgress {
-                                Text("Processing \(progress.current)/\(progress.total)...")
-                                    .font(AppTypography.caption)
-                                    .foregroundColor(AppColors.textSecondary)
-                            } else {
-                                Text("Processing screenshot...")
-                                    .font(AppTypography.caption)
-                                    .foregroundColor(AppColors.textSecondary)
-                            }
-                        }
-                        .padding(AppSpacing.sm)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                    // Processing indicator
+                    if screenshotMonitor.isProcessing {
+                        processingBanner
+                            .transition(.move(edge: .top).combined(with: .opacity))
                     }
 
-                    if !isDemoMode, let error = screenshotMonitor.errorMessage {
+                    if let error = screenshotMonitor.errorMessage {
                         Text(error)
-                            .font(AppTypography.caption)
+                            .font(.system(size: 13))
                             .foregroundColor(AppColors.danger)
                             .padding(.horizontal, AppSpacing.lg)
                             .padding(.vertical, AppSpacing.xs)
@@ -66,16 +54,20 @@ struct FeedView: View {
                         Spacer()
                     } else {
                         ScrollView {
-                            LazyVGrid(columns: columns, spacing: AppSpacing.cardGap) {
+                            LazyVGrid(columns: columns, spacing: 12) {
                                 ForEach(Array(viewModel.screenshots.enumerated()), id: \.element.id) { index, screenshot in
                                     ScreenshotCard(screenshot: screenshot) {
-                                        selectedScreenshot = screenshot
+                                        if screenshot.status == "failed" {
+                                            Task { await viewModel.retryScreenshot(screenshot) }
+                                        } else {
+                                            selectedScreenshot = screenshot
+                                        }
                                     }
                                     .opacity(cardsAppeared ? 1 : 0)
-                                    .scaleEffect(cardsAppeared ? 1 : 0.95)
+                                    .offset(y: cardsAppeared ? 0 : 20)
                                     .animation(
-                                        .spring(response: 0.4, dampingFraction: 0.8)
-                                            .delay(Double(index) * 0.05),
+                                        .spring(response: 0.5, dampingFraction: 0.8)
+                                            .delay(Double(index) * 0.04),
                                         value: cardsAppeared
                                     )
                                 }
@@ -103,27 +95,84 @@ struct FeedView: View {
             .confirmationDialog("Settings", isPresented: $showSettings) {
                 Button("About Reshot") { }
                 Button("Manage Notifications") { }
+                Button("Sign Out", role: .destructive) {
+                    Task { await signOut() }
+                }
                 Button("Cancel", role: .cancel) { }
+            }
+            .alert("Couldn't Sign Out", isPresented: Binding(
+                get: { signOutError != nil },
+                set: { isPresented in
+                    if !isPresented { signOutError = nil }
+                }
+            )) {
+                Button("OK", role: .cancel) { signOutError = nil }
+            } message: {
+                Text(signOutError ?? "Something went wrong. Please try again.")
+            }
+            .overlay {
+                if isSigningOut {
+                    ZStack {
+                        Color.black.opacity(0.18).ignoresSafeArea()
+                        ProgressView("Signing out...")
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(AppColors.backgroundSecondary)
+                            )
+                    }
+                }
             }
         }
         .sheet(item: $selectedScreenshot) { screenshot in
             DetailSheet(screenshot: screenshot)
         }
         .task {
-            viewModel.isDemoMode = isDemoMode
             await viewModel.loadScreenshots()
             withAnimation {
                 cardsAppeared = true
             }
-            if !isDemoMode {
-                await viewModel.subscribeToRealtime()
-            }
+            await viewModel.subscribeToRealtime()
         }
         .onDisappear {
-            if !isDemoMode {
-                viewModel.unsubscribe()
-            }
+            viewModel.unsubscribe()
         }
+    }
+
+    // MARK: - Processing Banner
+
+    private var processingBanner: some View {
+        HStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(AppColors.accentPrimary.opacity(0.1))
+                    .frame(width: 32, height: 32)
+                ProgressView()
+                    .scaleEffect(0.8)
+                    .tint(AppColors.accentPrimary)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                if let progress = screenshotMonitor.processingProgress {
+                    Text("Analyzing \(progress.current) of \(progress.total)")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(AppColors.textPrimary)
+                } else {
+                    Text("Analyzing screenshot")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(AppColors.textPrimary)
+                }
+                Text("AI is extracting information...")
+                    .font(.system(size: 11))
+                    .foregroundColor(AppColors.textTertiary)
+            }
+
+            Spacer()
+        }
+        .padding(.horizontal, AppSpacing.lg)
+        .padding(.vertical, AppSpacing.sm)
+        .background(Color(.systemBackground))
     }
 
     // MARK: - Empty State
@@ -132,7 +181,7 @@ struct FeedView: View {
         VStack(spacing: AppSpacing.xl) {
             ZStack {
                 Circle()
-                    .fill(AppColors.accentPrimary.opacity(0.1))
+                    .fill(AppColors.accentPrimary.opacity(0.08))
                     .frame(width: 100, height: 100)
                 Image(systemName: "camera.viewfinder")
                     .font(.system(size: 44, weight: .thin))
@@ -150,7 +199,7 @@ struct FeedView: View {
                     .foregroundColor(AppColors.textSecondary)
                     .multilineTextAlignment(.center)
             }
-            
+
             // Hint chips
             VStack(spacing: 8) {
                 HStack(spacing: 6) {
@@ -167,7 +216,7 @@ struct FeedView: View {
         }
         .padding(.horizontal, AppSpacing.xxl)
     }
-    
+
     private func hintChip(icon: String, text: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
@@ -180,7 +229,21 @@ struct FeedView: View {
         .padding(.vertical, 5)
         .background(
             Capsule()
-                .fill(AppColors.backgroundSecondary)
+                .fill(Color(.systemGray6))
         )
+    }
+
+    // MARK: - Auth
+
+    private func signOut() async {
+        if isSigningOut { return }
+        isSigningOut = true
+        defer { isSigningOut = false }
+
+        do {
+            try await SupabaseManager.shared.client.auth.signOut()
+        } catch {
+            signOutError = "Please check your connection and try again."
+        }
     }
 }

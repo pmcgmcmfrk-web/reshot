@@ -8,31 +8,39 @@ struct FilterChips: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: AppSpacing.sm) {
+            HStack(spacing: 8) {
                 ForEach(categories, id: \.self) { category in
                     let filterValue = Self.filterValue(for: category)
                     let isSelected = (category == "All" && selected == nil) || selected == filterValue
 
                     Button {
-                        selected = category == "All" ? nil : filterValue
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                            selected = category == "All" ? nil : filterValue
+                        }
                     } label: {
                         Text(category)
-                            .font(AppTypography.badge)
-                            .foregroundColor(isSelected ? .white : AppColors.textSecondary)
-                            .padding(.horizontal, 14)
+                            .font(AppTypography.subheadline.weight(isSelected ? .semibold : .regular))
+                            .foregroundColor(isSelected ? AppColors.accentPrimary : AppColors.textSecondary)
+                            .padding(.horizontal, 16)
                             .padding(.vertical, 8)
                             .background(
                                 Capsule().fill(
                                     isSelected
-                                    ? AnyShapeStyle(AppColors.accentGradient)
-                                    : AnyShapeStyle(AppColors.backgroundSecondary)
+                                    ? AnyShapeStyle(AppColors.accentPrimary.opacity(colorScheme == .dark ? 0.24 : 0.14))
+                                    : AnyShapeStyle(Color(.secondarySystemFill))
                                 )
                             )
                             .overlay(
                                 Capsule()
-                                    .stroke(isSelected ? Color.clear : AppColors.separator, lineWidth: 0.5)
+                                    .stroke(
+                                        isSelected
+                                            ? AppColors.accentPrimary.opacity(0.35)
+                                            : AppColors.separator.opacity(0.35),
+                                        lineWidth: 0.5
+                                    )
                             )
                     }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, AppSpacing.lg)

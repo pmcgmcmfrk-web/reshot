@@ -1,6 +1,6 @@
 import Foundation
 
-struct ScreenshotCollection: Codable, Identifiable {
+struct ScreenshotCollection: Codable, Identifiable, Hashable {
     let id: UUID
     let userId: UUID
     let name: String

@@ -29,7 +29,7 @@ struct DetailSheet: View {
                         .frame(height: 240)
                         .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
                 } else {
-                    StorageImage(path: screenshot.imagePath) {
+                    StorageImage(path: screenshot.imagePath, contentMode: .fit) {
                         Rectangle()
                             .fill(.ultraThinMaterial)
                             .aspectRatio(9.0/16.0, contentMode: ContentMode.fit)
@@ -84,7 +84,7 @@ struct DetailSheet: View {
                         .textCase(.uppercase)
 
                     ForEach(suggestedActions, id: \.label) { action in
-                        ActionRow(icon: action.icon, label: action.label) {
+                        ActionRow(systemImage: action.systemImage, label: action.label) {
                             handleAction(action)
                         }
                     }
@@ -126,7 +126,7 @@ struct DetailSheet: View {
     }
 
     private struct SuggestedAction {
-        let icon: String
+        let systemImage: String
         let label: String
         let type: String
     }
@@ -135,46 +135,46 @@ struct DetailSheet: View {
         switch screenshot.category {
         case "product":
             return [
-                SuggestedAction(icon: "📉", label: "Track Price Drop", type: "price_watch"),
-                SuggestedAction(icon: "🔔", label: "Notify Back in Stock", type: "restock"),
-                SuggestedAction(icon: "🔗", label: "Open in Safari", type: "open_url"),
-                SuggestedAction(icon: "📤", label: "Share", type: "share"),
+                SuggestedAction(systemImage: "chart.line.downtrend.xyaxis", label: "Track Price Drop", type: "price_watch"),
+                SuggestedAction(systemImage: "bell.badge", label: "Notify Back in Stock", type: "restock"),
+                SuggestedAction(systemImage: "safari", label: "Open in Safari", type: "open_url"),
+                SuggestedAction(systemImage: "square.and.arrow.up", label: "Share", type: "share"),
             ]
         case "flight", "travel":
             return [
-                SuggestedAction(icon: "📅", label: "Add to Calendar", type: "add_calendar"),
-                SuggestedAction(icon: "🔔", label: "Set Departure Reminder", type: "reminder"),
-                SuggestedAction(icon: "📲", label: "Forward to Contact", type: "share"),
-                SuggestedAction(icon: "🛫", label: "Check Flight Status", type: "flight_status"),
+                SuggestedAction(systemImage: "calendar.badge.plus", label: "Add to Calendar", type: "add_calendar"),
+                SuggestedAction(systemImage: "bell", label: "Set Departure Reminder", type: "reminder"),
+                SuggestedAction(systemImage: "paperplane", label: "Forward to Contact", type: "share"),
+                SuggestedAction(systemImage: "airplane.departure", label: "Check Flight Status", type: "flight_status"),
             ]
         case "article":
             return [
-                SuggestedAction(icon: "📝", label: "Read Summary", type: "summary"),
-                SuggestedAction(icon: "💡", label: "Key Points", type: "key_points"),
-                SuggestedAction(icon: "🔗", label: "Open Original", type: "open_url"),
-                SuggestedAction(icon: "📤", label: "Share", type: "share"),
+                SuggestedAction(systemImage: "text.book.closed", label: "Read Summary", type: "summary"),
+                SuggestedAction(systemImage: "lightbulb", label: "Key Points", type: "key_points"),
+                SuggestedAction(systemImage: "safari", label: "Open Original", type: "open_url"),
+                SuggestedAction(systemImage: "square.and.arrow.up", label: "Share", type: "share"),
             ]
         case "recipe":
             return [
-                SuggestedAction(icon: "🛒", label: "Generate Shopping List", type: "shopping_list"),
-                SuggestedAction(icon: "👥", label: "Scale Servings", type: "scale"),
-                SuggestedAction(icon: "📤", label: "Share", type: "share"),
+                SuggestedAction(systemImage: "cart", label: "Generate Shopping List", type: "shopping_list"),
+                SuggestedAction(systemImage: "person.2", label: "Scale Servings", type: "scale"),
+                SuggestedAction(systemImage: "square.and.arrow.up", label: "Share", type: "share"),
             ]
         case "event":
             return [
-                SuggestedAction(icon: "📅", label: "Add to Calendar", type: "add_calendar"),
-                SuggestedAction(icon: "📍", label: "Get Directions", type: "directions"),
-                SuggestedAction(icon: "📤", label: "Share with Friends", type: "share"),
+                SuggestedAction(systemImage: "calendar.badge.plus", label: "Add to Calendar", type: "add_calendar"),
+                SuggestedAction(systemImage: "map", label: "Get Directions", type: "directions"),
+                SuggestedAction(systemImage: "square.and.arrow.up", label: "Share with Friends", type: "share"),
             ]
         case "receipt", "finance":
             return [
-                SuggestedAction(icon: "📊", label: "Add to Expenses", type: "expense"),
-                SuggestedAction(icon: "🔔", label: "Return Deadline Reminder", type: "reminder"),
-                SuggestedAction(icon: "📤", label: "Share", type: "share"),
+                SuggestedAction(systemImage: "chart.bar.doc.horizontal", label: "Add to Expenses", type: "expense"),
+                SuggestedAction(systemImage: "bell", label: "Return Deadline Reminder", type: "reminder"),
+                SuggestedAction(systemImage: "square.and.arrow.up", label: "Share", type: "share"),
             ]
         default:
             return [
-                SuggestedAction(icon: "📤", label: "Share", type: "share"),
+                SuggestedAction(systemImage: "square.and.arrow.up", label: "Share", type: "share"),
             ]
         }
     }

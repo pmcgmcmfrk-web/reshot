@@ -7,16 +7,20 @@ enum AutomationConfigBuilder {
         extractedData: [String: AnyCodable]?,
         screenshot: Screenshot
     ) -> [String: AnyCodable] {
+        var config: [String: AnyCodable]
         switch type {
         case "price_watch":
-            return buildPriceWatch(extractedData: extractedData, screenshot: screenshot)
+            config = buildPriceWatch(extractedData: extractedData, screenshot: screenshot)
         case "restock":
-            return buildRestock(extractedData: extractedData, screenshot: screenshot)
+            config = buildRestock(extractedData: extractedData, screenshot: screenshot)
         case "flight_status":
-            return buildFlightStatus(extractedData: extractedData, screenshot: screenshot)
+            config = buildFlightStatus(extractedData: extractedData, screenshot: screenshot)
         default:
-            return buildGeneric(extractedData: extractedData, screenshot: screenshot)
+            config = buildGeneric(extractedData: extractedData, screenshot: screenshot)
         }
+        // Always include the screenshot image path for card thumbnails
+        config["image_path"] = .string(screenshot.imagePath)
+        return config
     }
 
     // MARK: - Price Watch

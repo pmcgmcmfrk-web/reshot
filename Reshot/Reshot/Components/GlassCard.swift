@@ -1,22 +1,23 @@
 import SwiftUI
 
 struct GlassCard<Content: View>: View {
+    let cornerRadius: CGFloat
     let content: Content
 
-    init(@ViewBuilder content: () -> Content) {
+    init(cornerRadius: CGFloat = AppSpacing.cornerRadius, @ViewBuilder content: () -> Content) {
+        self.cornerRadius = cornerRadius
         self.content = content()
     }
 
     var body: some View {
-        if #available(iOS 26, *) {
-            content
-                .glassEffect(.regular, in: .rect(cornerRadius: AppSpacing.cornerRadius))
-        } else {
-            content
-                .background(
-                    RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                        .fill(AppColors.backgroundSecondary)
-                )
-        }
+        content
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(.ultraThinMaterial)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(.white.opacity(0.15), lineWidth: 0.5)
+            )
     }
 }

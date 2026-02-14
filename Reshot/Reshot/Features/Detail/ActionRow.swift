@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ActionRow: View {
-    let icon: String
+    let systemImage: String
     let label: String
     let action: () -> Void
 
@@ -12,19 +12,27 @@ struct ActionRow: View {
             action()
         } label: {
             HStack {
-                Text(icon)
+                Image(systemName: systemImage)
+                    .font(.system(size: 15, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(AppColors.accentPrimary)
+                    .frame(width: 18)
                 Text(label)
-                    .font(AppTypography.body)
+                    .font(AppTypography.body.weight(.medium))
                     .foregroundColor(AppColors.textPrimary)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 14))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(AppColors.textTertiary)
             }
             .padding(AppSpacing.cardPadding)
             .background(
                 RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
-                    .fill(AppColors.backgroundTertiary)
+                    .fill(AppColors.backgroundSecondary)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius)
+                    .stroke(AppColors.separator.opacity(0.35), lineWidth: 0.5)
             )
         }
         .buttonStyle(ActionButtonStyle())

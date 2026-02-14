@@ -2,12 +2,18 @@ import SwiftUI
 
 struct StorageImage<Placeholder: View>: View {
     let path: String
+    let contentMode: ContentMode
     let placeholder: () -> Placeholder
 
     @State private var signedURL: URL?
 
-    init(path: String, @ViewBuilder placeholder: @escaping () -> Placeholder) {
+    init(
+        path: String,
+        contentMode: ContentMode = .fill,
+        @ViewBuilder placeholder: @escaping () -> Placeholder
+    ) {
         self.path = path
+        self.contentMode = contentMode
         self.placeholder = placeholder
     }
 
@@ -17,7 +23,9 @@ struct StorageImage<Placeholder: View>: View {
                 AsyncImage(url: signedURL) { phase in
                     switch phase {
                     case .success(let image):
-                        image.resizable()
+                        image
+                            .resizable()
+                            .aspectRatio(contentMode: contentMode)
                     case .failure:
                         placeholder()
                     default:
