@@ -39,9 +39,12 @@ struct AutomationsView: View {
                         ScrollView {
                             LazyVStack(spacing: AppSpacing.md) {
                                 ForEach(filteredAutomations) { automation in
-                                    AutomationCard(automation: automation) {
-                                        Task { await viewModel.toggleAutomation(automation) }
+                                    NavigationLink(destination: AutomationDetailView(automation: automation)) {
+                                        AutomationCard(automation: automation) {
+                                            Task { await viewModel.toggleAutomation(automation) }
+                                        }
                                     }
+                                    .buttonStyle(.plain)
                                     .padding(.horizontal, AppSpacing.lg)
                                 }
                             }
