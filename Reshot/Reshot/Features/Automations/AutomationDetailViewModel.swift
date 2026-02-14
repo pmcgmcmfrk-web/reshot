@@ -1,0 +1,73 @@
+import Foundation
+import Supabase
+
+@MainActor
+final class AutomationDetailViewModel: ObservableObject {
+    @Published var automation: Automation
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+
+    init(automation: Automation) {
+        self.automation = automation
+    }
+
+    func updateAutomation(config: [String: AnyCodable]) async -> Bool {
+        isLoading = true
+        errorMessage = nil
+
+        do {
+            try await SupabaseManager.shared.client
+                .from("automations")
+                .update(["config": config])
+                .eq("id", value: automation.id)
+                .execute()
+
+            // Update local state
+            automation.config = config
+            isLoading = false
+            return true
+        } catch {
+            errorMessage = "Failed to save changes: \(error.localizedDescription)"
+            isLoading = false
+            return false
+        }
+    }
+
+    func toggleStatus() async {
+        let newStatus = automation.status == "active" ? "paused" : "active"
+        isLoading = true
+
+        do {
+            try await SupabaseManager.shared.client
+                .from("automations")
+                .update(["status": newStatus])
+                .eq("id", value: automation.id)
+                .execute()
+
+            automation.status = newStatus
+        } catch {
+            errorMessage = "Failed to update status: \(error.localizedDescription)"
+        }
+        isLoading = false
+    }
+
+    func deleteAutomation() async -> Bool {
+        isLoading = true
+        errorMessage = nil
+
+        do {
+            try await SupabaseManager.shared.client
+                .from("automations")
+                .delete()
+                .eq("id", value: automation.id)
+                .execute()
+
+            isLoading = false
+            return true
+        } catch {
+            errorMessage = "Failed to delete automation: \(error.localizedDescription)"
+            isLoading = false
+            return false
+        }
+    }
+}

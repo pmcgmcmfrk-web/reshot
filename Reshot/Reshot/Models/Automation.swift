@@ -6,7 +6,7 @@ struct Automation: Codable, Identifiable {
     let screenshotId: UUID
     let type: String
     var status: String
-    let config: [String: AnyCodable]?
+    var config: [String: AnyCodable]?
     let lastCheckedAt: Date?
     let triggeredAt: Date?
     let triggerData: [String: AnyCodable]?
