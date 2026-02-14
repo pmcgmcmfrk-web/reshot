@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FeedView: View {
     @StateObject private var viewModel = FeedViewModel()
+    @ObservedObject var automationsViewModel: AutomationsViewModel
     @EnvironmentObject private var screenshotMonitor: ScreenshotMonitor
     @State private var selectedScreenshot: Screenshot?
     @State private var cardsAppeared = false
@@ -126,7 +127,7 @@ struct FeedView: View {
             }
         }
         .sheet(item: $selectedScreenshot) { screenshot in
-            DetailSheet(screenshot: screenshot)
+            DetailSheet(screenshot: screenshot, automationsViewModel: automationsViewModel)
         }
         .task {
             await viewModel.loadScreenshots()

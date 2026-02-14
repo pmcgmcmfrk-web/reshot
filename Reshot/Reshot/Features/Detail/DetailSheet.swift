@@ -2,9 +2,19 @@ import SwiftUI
 
 struct DetailSheet: View {
     let screenshot: Screenshot
+    let automationsViewModel: AutomationsViewModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var showWhatsAppToast = false
+    @State private var showDuplicateAlert = false
+    @State private var duplicateAutomation: Automation?
+    @State private var showAutomationDetailSheet = false
+    @State private var createdAutomation: Automation?
+
+    init(screenshot: Screenshot, automationsViewModel: AutomationsViewModel) {
+        self.screenshot = screenshot
+        self.automationsViewModel = automationsViewModel
+    }
 
     private var isDemoImage: Bool {
         screenshot.imagePath.hasPrefix("demo://")
@@ -123,6 +133,24 @@ struct DetailSheet: View {
             }
         }
         .animation(.spring(response: 0.3), value: showWhatsAppToast)
+        .alert("Automation Already Exists", isPresented: $showDuplicateAlert) {
+            Button("View Existing") {
+                if let duplicate = duplicateAutomation {
+                    createdAutomation = duplicate
+                    showAutomationDetailSheet = true
+                }
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            if let duplicate = duplicateAutomation {
+                Text("You already have a \(labelForType(duplicate.type)) automation for this item.")
+            }
+        }
+        .sheet(isPresented: $showAutomationDetailSheet) {
+            if let automation = createdAutomation {
+                AutomationDetailSheet(automation: automation)
+            }
+        }
     }
 
     private struct SuggestedAction {
@@ -242,6 +270,14 @@ struct DetailSheet: View {
     }
 
     private func createAutomation(type: String) {
+        // Check for duplicate first
+        if let duplicate = automationsViewModel.checkForDuplicate(type: type, screenshotId: screenshot.id) {
+            duplicateAutomation = duplicate
+            showDuplicateAlert = true
+            return
+        }
+
+        // No duplicate, create new automation
         Task {
             do {
                 let userId = try await SupabaseManager.shared.client.auth.session.user.id
@@ -257,13 +293,32 @@ struct DetailSheet: View {
                     status: "active",
                     config: config
                 )
-                try await SupabaseManager.shared.client
+
+                // Insert and get the created automation
+                let response: Automation = try await SupabaseManager.shared.client
                     .from("automations")
                     .insert(row)
+                    .select()
+                    .single()
                     .execute()
+                    .value
+
+                // Show detail sheet with new automation
+                createdAutomation = response
+                showAutomationDetailSheet = true
+
             } catch {
                 print("Error creating automation: \(error)")
             }
+        }
+    }
+
+    private func labelForType(_ type: String) -> String {
+        switch type {
+        case "price_watch": return "Price Alert"
+        case "restock": return "Restock Alert"
+        case "flight_status": return "Flight Tracker"
+        default: return type.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }
 }

@@ -7,13 +7,13 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            FeedView()
+            FeedView(automationsViewModel: automationsViewModel)
                 .tabItem {
                     Label("Feed", systemImage: "square.grid.2x2")
                 }
                 .tag(0)
 
-            CollectionsView()
+            CollectionsView(automationsViewModel: automationsViewModel)
                 .tabItem {
                     Label("Collections", systemImage: "folder")
                 }

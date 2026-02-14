@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CollectionsView: View {
     @StateObject private var viewModel = CollectionsViewModel()
+    @ObservedObject var automationsViewModel: AutomationsViewModel
     @State private var showDigestSheet = false
     @State private var showSearch = false
     @State private var searchText = ""
@@ -101,7 +102,8 @@ struct CollectionsView: View {
             .navigationDestination(for: ScreenshotCollection.self) { collection in
                 CollectionDetailView(
                     collection: collection,
-                    screenshots: viewModel.screenshotsForCollection(collection)
+                    screenshots: viewModel.screenshotsForCollection(collection),
+                    automationsViewModel: automationsViewModel
                 )
             }
         }

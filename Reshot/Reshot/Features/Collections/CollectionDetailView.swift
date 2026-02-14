@@ -3,6 +3,7 @@ import SwiftUI
 struct CollectionDetailView: View {
     let collection: ScreenshotCollection
     let screenshots: [Screenshot]
+    @ObservedObject var automationsViewModel: AutomationsViewModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var selectedFilter: String = "All"
     @State private var selectedScreenshot: Screenshot?
@@ -81,7 +82,7 @@ struct CollectionDetailView: View {
         .background(AppColors.background)
         .navigationTitle(collection.name)
         .sheet(item: $selectedScreenshot) { screenshot in
-            DetailSheet(screenshot: screenshot)
+            DetailSheet(screenshot: screenshot, automationsViewModel: automationsViewModel)
         }
     }
 }
