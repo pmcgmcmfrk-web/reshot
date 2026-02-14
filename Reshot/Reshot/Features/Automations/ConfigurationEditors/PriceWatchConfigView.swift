@@ -12,7 +12,17 @@ struct PriceWatchConfigView: View {
 
         // Initialize from config
         let target = config.wrappedValue["target"]?.stringValue ?? "any_drop"
-        _targetType = State(initialValue: target.hasPrefix("$") || target.hasSuffix("%") ? "custom" : target)
+
+        // Determine targetType based on the target string format
+        let targetType: String
+        if target.hasPrefix("$") {
+            targetType = "below"
+        } else if target.hasSuffix("%") {
+            targetType = "drop_by"
+        } else {
+            targetType = target  // "any_drop" or other
+        }
+        _targetType = State(initialValue: targetType)
         _frequency = State(initialValue: config.wrappedValue["check_frequency"]?.stringValue ?? "daily")
         _notificationsEnabled = State(initialValue: config.wrappedValue["notifications"]?.boolValue ?? true)
 
