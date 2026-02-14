@@ -56,7 +56,8 @@
 		0ba8e70c483e4fa7b7e5886c /* PriceWatchConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329c787b6c4345119afd6bf2; };
 		1ca9e80d594f5gb8c8f6997d /* RestockConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430d898c7d5456220bgf7cg3; };		5E36C2C3B5AA4886B96A0976 /* FlightStatusConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A041B4BED14E328ED8618E; };
 		D71DB18A19834616B4FEADB0 /* AutomationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A8ECC3EB37468D9F6A02D2; };
-		C428105770D8494982587A90 /* AutomationDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B73BAAC54782447083BD7FAB; };
+		C428105770D8494982587A90 /* AutomationDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B73BAAC54782447083BD7FAB; };		1F9B4A2C95CD44159DEC642F /* AutomationDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28334A7C46694CEFA846254F; };
+
 
 /* End PBXBuildFile section */
 
@@ -110,7 +111,8 @@
 		329c787b6c4345119afd6bf2 /* PriceWatchConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceWatchConfigView.swift; sourceTree = "<group>"; };
 		430d898c7d5456220bgf7cg3 /* RestockConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestockConfigView.swift; sourceTree = "<group>"; };		00A041B4BED14E328ED8618E /* FlightStatusConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightStatusConfigView.swift; sourceTree = "<group>"; };
 		68A8ECC3EB37468D9F6A02D2 /* AutomationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailView.swift; sourceTree = "<group>"; };
-		B73BAAC54782447083BD7FAB /* AutomationDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailSheet.swift; sourceTree = "<group>"; };
+		B73BAAC54782447083BD7FAB /* AutomationDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailSheet.swift; sourceTree = "<group>"; };		28334A7C46694CEFA846254F /* AutomationDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailViewModel.swift; sourceTree = "<group>"; };
+
 
 /* End PBXFileReference section */
 
@@ -242,6 +244,7 @@
 				a4e72705341e4ed0b6b4df1c /* ConfigurationEditors */,
 				68A8ECC3EB37468D9F6A02D2 /* AutomationDetailView.swift */,
 				B73BAAC54782447083BD7FAB /* AutomationDetailSheet.swift */,
+				28334A7C46694CEFA846254F /* AutomationDetailViewModel.swift */,
 			);
 			path = Automations;
 			sourceTree = "<group>";
@@ -430,6 +433,7 @@
 				5E36C2C3B5AA4886B96A0976 /* FlightStatusConfigView.swift in Sources */,
 				D71DB18A19834616B4FEADB0 /* AutomationDetailView.swift in Sources */,
 				C428105770D8494982587A90 /* AutomationDetailSheet.swift in Sources */,
+				1F9B4A2C95CD44159DEC642F /* AutomationDetailViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
