@@ -120,6 +120,39 @@ Return ONLY valid JSON (no markdown fences):
   return JSON.parse(jsonMatch[0]) as CheckResult;
 }
 
+// ── Notification helpers ────────────────────────────────────────────────────
+
+function buildNotificationTitle(automation: AutomationRow, result: CheckResult): string {
+    switch (automation.type) {
+        case "price_watch":
+            return result.triggered ? "Price dropped!" : "Price unchanged";
+        case "restock":
+            return result.triggered ? "Back in stock!" : "Still unavailable";
+        case "flight_status":
+            return result.triggered ? "Flight update!" : "Flight on time";
+        default:
+            return result.triggered ? "Automation triggered!" : "No changes";
+    }
+}
+
+function buildNotificationBody(
+    automation: AutomationRow,
+    screenshot: ScreenshotRow,
+    result: CheckResult
+): string {
+    const name = (automation.config as Record<string, string>).product_name
+        || screenshot.title
+        || "Item";
+    if (result.triggered) {
+        const details = result.details as Record<string, string>;
+        if (automation.type === "price_watch" && details.current_value) {
+            return `${name} → ${details.current_value}`;
+        }
+        return `${name}: ${result.summary}`;
+    }
+    return `${name}: ${result.summary}`;
+}
+
 // ── Main handler ───────────────────────────────────────────────────────────
 
 Deno.serve(async (req) => {
@@ -208,6 +241,16 @@ Deno.serve(async (req) => {
     try {
       const checkResult = await checkAutomation(automation, screenshot);
 
+      // Insert check record for history/audit
+      await supabase.from("automation_checks").insert({
+          automation_id: automation.id,
+          result: {
+              summary: checkResult.summary,
+              ...checkResult.details,
+          },
+          triggered: checkResult.triggered,
+      });
+
       if (checkResult.triggered) {
         // Update automation as triggered
         await supabase
@@ -220,6 +263,8 @@ Deno.serve(async (req) => {
               summary: checkResult.summary,
               ...checkResult.details,
               checked_at: new Date().toISOString(),
+              notification_title: buildNotificationTitle(automation, checkResult),
+              notification_body: buildNotificationBody(automation, screenshot, checkResult),
             },
           })
           .eq("id", automation.id);
@@ -238,6 +283,13 @@ Deno.serve(async (req) => {
         summary: checkResult.summary,
       });
     } catch (error) {
+      // Record failed check
+      await supabase.from("automation_checks").insert({
+          automation_id: automation.id,
+          result: { error: String(error) },
+          triggered: false,
+      });
+
       // Update last_checked_at even on error
       await supabase
         .from("automations")
