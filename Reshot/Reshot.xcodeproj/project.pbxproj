@@ -53,6 +53,7 @@
 		FA000005 /* CollectionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100005; };
 		FB100001 /* AutomationConfigBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB200001; };
 		FC100001 /* AutomationToastBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC200001; };
+		0ba8e70c483e4fa7b7e5886c /* PriceWatchConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329c787b6c4345119afd6bf2; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -102,6 +103,7 @@
 		FA100005 /* CollectionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionDetailView.swift; sourceTree = "<group>"; };
 		FB200001 /* AutomationConfigBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationConfigBuilder.swift; sourceTree = "<group>"; };
 		FC200001 /* AutomationToastBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationToastBanner.swift; sourceTree = "<group>"; };
+		329c787b6c4345119afd6bf2 /* PriceWatchConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceWatchConfigView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -229,8 +231,17 @@
 			children = (
 				F2000030 /* AutomationsView.swift */,
 				F2000031 /* AutomationsViewModel.swift */,
+				a4e72705341e4ed0b6b4df1c /* ConfigurationEditors */,
 			);
 			path = Automations;
+			sourceTree = "<group>";
+		};
+		a4e72705341e4ed0b6b4df1c /* ConfigurationEditors */ = {
+			isa = PBXGroup;
+			children = (
+				329c787b6c4345119afd6bf2 /* PriceWatchConfigView.swift */,
+			);
+			path = ConfigurationEditors;
 			sourceTree = "<group>";
 		};
 		F4000054 /* Collections */ = {
@@ -402,6 +413,7 @@
 				FA000005 /* CollectionDetailView.swift in Sources */,
 				FB100001 /* AutomationConfigBuilder.swift in Sources */,
 				FC100001 /* AutomationToastBanner.swift in Sources */,
+				0ba8e70c483e4fa7b7e5886c /* PriceWatchConfigView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
