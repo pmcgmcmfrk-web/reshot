@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AutomationsView: View {
-    @StateObject private var viewModel = AutomationsViewModel()
+    @ObservedObject var viewModel: AutomationsViewModel
     @Environment(\.isDemoMode) private var isDemoMode
     @State private var selectedTab = 0
 
@@ -22,9 +22,14 @@ struct AutomationsView: View {
                     if viewModel.automations.isEmpty && !viewModel.isLoading {
                         Spacer()
                         VStack(spacing: AppSpacing.lg) {
-                            Image(systemName: "bolt.circle")
-                                .font(.system(size: 48))
-                                .foregroundColor(AppColors.textTertiary)
+                            ZStack {
+                                Circle()
+                                    .fill(.ultraThinMaterial)
+                                    .frame(width: 80, height: 80)
+                                Image(systemName: "bolt.circle")
+                                    .font(.system(size: 32, weight: .thin))
+                                    .foregroundStyle(AppColors.accentGradient)
+                            }
                             Text("No automations yet.\nTap an action on any screenshot to create one.")
                                 .font(AppTypography.body)
                                 .foregroundColor(AppColors.textSecondary)
@@ -51,6 +56,7 @@ struct AutomationsView: View {
         .task {
             viewModel.isDemoMode = isDemoMode
             await viewModel.loadAutomations()
+            await viewModel.subscribeToChanges()
         }
     }
 
@@ -72,14 +78,11 @@ struct AutomationCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             HStack(spacing: AppSpacing.md) {
-                // Icon
                 Text(iconForType(automation.type))
                     .font(.system(size: 28))
                     .frame(width: 44, height: 44)
 
-                // Info
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    // Product/screenshot name
                     if let name = automation.config?["product_name"]?.stringValue {
                         Text(name)
                             .font(AppTypography.cardTitle)
@@ -91,8 +94,7 @@ struct AutomationCard: View {
                             .foregroundColor(AppColors.textPrimary)
                             .lineLimit(1)
                     }
-                    
-                    // Retailer/context
+
                     if let retailer = automation.config?["retailer"]?.stringValue {
                         Text(retailer)
                             .font(AppTypography.caption)
@@ -106,7 +108,6 @@ struct AutomationCard: View {
 
                 Spacer()
 
-                // Toggle
                 if automation.status != "completed" {
                     Button {
                         let impact = UIImpactFeedbackGenerator(style: .medium)
@@ -126,8 +127,7 @@ struct AutomationCard: View {
                         .foregroundColor(AppColors.success)
                 }
             }
-            
-            // Automation type & details
+
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 HStack(spacing: AppSpacing.xs) {
                     Image(systemName: systemIconForType(automation.type))
@@ -137,8 +137,7 @@ struct AutomationCard: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(AppColors.accentPrimary)
                 }
-                
-                // Price/config details
+
                 if let price = automation.config?["current_price"]?.stringValue {
                     HStack(spacing: 4) {
                         Text("Current: \(price)")
@@ -151,15 +150,14 @@ struct AutomationCard: View {
                             .foregroundColor(AppColors.textSecondary)
                     }
                 }
-                
+
                 if let date = automation.config?["date"]?.stringValue,
                    (automation.type == "reminder" || automation.type == "flight_status") {
                     Text(date)
                         .font(AppTypography.caption)
                         .foregroundColor(AppColors.textSecondary)
                 }
-                
-                // Trigger data (for triggered automations)
+
                 if automation.status == "triggered", let triggerData = automation.triggerData {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.down.circle.fill")
@@ -173,8 +171,7 @@ struct AutomationCard: View {
                         }
                     }
                 }
-                
-                // Status row
+
                 HStack(spacing: AppSpacing.xs) {
                     Circle()
                         .fill(statusColor)
@@ -194,21 +191,21 @@ struct AutomationCard: View {
         .padding(AppSpacing.cardPadding)
         .background(
             RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .fill(AppColors.cardBackground)
+                .fill(.ultraThinMaterial)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
+                .stroke(
+                    colorScheme == .dark ? .white.opacity(0.12) : .white.opacity(0.4),
+                    lineWidth: 0.5
+                )
         )
         .shadow(
             color: colorScheme == .dark ? .clear : .black.opacity(0.06),
             radius: 6, y: 2
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: AppSpacing.cornerRadius)
-                .stroke(
-                    colorScheme == .dark ? AppColors.separator : .clear,
-                    lineWidth: 0.5
-                )
-        )
     }
-    
+
     private var statusColor: Color {
         switch automation.status {
         case "active": return AppColors.success

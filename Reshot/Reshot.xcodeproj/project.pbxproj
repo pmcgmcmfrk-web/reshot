@@ -52,6 +52,7 @@
 		FA000004 /* WeeklyDigestSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100004; };
 		FA000005 /* CollectionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100005; };
 		FB100001 /* AutomationConfigBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB200001; };
+		FC100001 /* AutomationToastBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC200001; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -100,6 +101,7 @@
 		FA100004 /* WeeklyDigestSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyDigestSheet.swift; sourceTree = "<group>"; };
 		FA100005 /* CollectionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionDetailView.swift; sourceTree = "<group>"; };
 		FB200001 /* AutomationConfigBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationConfigBuilder.swift; sourceTree = "<group>"; };
+		FC200001 /* AutomationToastBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationToastBanner.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -159,6 +161,7 @@
 				F2000040 /* GlassModifiers.swift */,
 				F2000041 /* StorageImage.swift */,
 							60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */,
+				FC200001 /* AutomationToastBanner.swift */,
 );
 			path = Components;
 			sourceTree = "<group>";
@@ -398,6 +401,7 @@
 				FA000004 /* WeeklyDigestSheet.swift in Sources */,
 				FA000005 /* CollectionDetailView.swift in Sources */,
 				FB100001 /* AutomationConfigBuilder.swift in Sources */,
+				FC100001 /* AutomationToastBanner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,10 +1,46 @@
 import SwiftUI
 import Supabase
+import UserNotifications
+
+class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+    ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        return [.banner, .sound]
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        let userInfo = response.notification.request.content.userInfo
+        if let _ = userInfo["automation_id"] as? String {
+            NotificationCenter.default.post(
+                name: .automationDeepLink,
+                object: nil
+            )
+        }
+    }
+}
+
+extension Notification.Name {
+    static let automationDeepLink = Notification.Name("automationDeepLink")
+}
 
 @main
 struct ReshotApp: App {
-    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-    @AppStorage("isDemoMode") private var isDemoMode = true
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
+    private var isDemoMode = false  // FORCED off for real data testing
     @State private var isAuthenticated = false
     @State private var isCheckingAuth = true
 
@@ -35,6 +71,7 @@ struct ReshotApp: App {
             }
             .task {
                 guard !isDemoMode else { return }
+                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
                 await checkAuth()
                 for await (event, _) in SupabaseManager.shared.client.auth.authStateChanges {
                     switch event {
