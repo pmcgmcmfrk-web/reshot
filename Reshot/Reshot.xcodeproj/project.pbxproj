@@ -54,6 +54,7 @@
 		FB100001 /* AutomationConfigBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB200001; };
 		FC100001 /* AutomationToastBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC200001; };
 		0ba8e70c483e4fa7b7e5886c /* PriceWatchConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329c787b6c4345119afd6bf2; };
+		1ca9e80d594f5gb8c8f6997d /* RestockConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430d898c7d5456220bgf7cg3; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -104,6 +105,7 @@
 		FB200001 /* AutomationConfigBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationConfigBuilder.swift; sourceTree = "<group>"; };
 		FC200001 /* AutomationToastBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationToastBanner.swift; sourceTree = "<group>"; };
 		329c787b6c4345119afd6bf2 /* PriceWatchConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceWatchConfigView.swift; sourceTree = "<group>"; };
+		430d898c7d5456220bgf7cg3 /* RestockConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestockConfigView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -240,6 +242,7 @@
 			isa = PBXGroup;
 			children = (
 				329c787b6c4345119afd6bf2 /* PriceWatchConfigView.swift */,
+				430d898c7d5456220bgf7cg3 /* RestockConfigView.swift */,
 			);
 			path = ConfigurationEditors;
 			sourceTree = "<group>";
@@ -414,6 +417,7 @@
 				FB100001 /* AutomationConfigBuilder.swift in Sources */,
 				FC100001 /* AutomationToastBanner.swift in Sources */,
 				0ba8e70c483e4fa7b7e5886c /* PriceWatchConfigView.swift in Sources */,
+				1ca9e80d594f5gb8c8f6997d /* RestockConfigView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
