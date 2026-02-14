@@ -9,18 +9,11 @@ final class AutomationsViewModel: ObservableObject {
     @Published var latestTrigger: Automation? = nil
     @Published var unreadTriggerCount: Int = 0
 
-    var isDemoMode = false
     private var realtimeChannel: RealtimeChannelV2?
     private var previousTriggeredIds: Set<UUID> = []
 
     func loadAutomations() async {
         isLoading = true
-
-        if isDemoMode {
-            automations = DemoDataProvider.shared.automations
-            isLoading = false
-            return
-        }
 
         do {
             let userId = try await SupabaseManager.shared.client.auth.session.user.id
@@ -41,8 +34,6 @@ final class AutomationsViewModel: ObservableObject {
     }
 
     func subscribeToChanges() async {
-        guard !isDemoMode else { return }
-
         do {
             let userId = try await SupabaseManager.shared.client.auth.session.user.id
 
@@ -77,13 +68,6 @@ final class AutomationsViewModel: ObservableObject {
     }
 
     func toggleAutomation(_ automation: Automation) async {
-        if isDemoMode {
-            if let idx = automations.firstIndex(where: { $0.id == automation.id }) {
-                automations[idx].status = automation.status == "active" ? "paused" : "active"
-            }
-            return
-        }
-
         let newStatus = automation.status == "active" ? "paused" : "active"
         do {
             try await SupabaseManager.shared.client
@@ -100,7 +84,6 @@ final class AutomationsViewModel: ObservableObject {
     }
 
     func dismissAutomation(_ automation: Automation) async {
-        if isDemoMode { return }
         do {
             try await SupabaseManager.shared.client
                 .from("automations")
@@ -112,6 +95,14 @@ final class AutomationsViewModel: ObservableObject {
             }
         } catch {
             print("Error dismissing automation: \(error)")
+        }
+    }
+
+    func checkForDuplicate(type: String, screenshotId: UUID) -> Automation? {
+        return automations.first { automation in
+            automation.type == type
+            && automation.screenshotId == screenshotId
+            && automation.status != "completed"
         }
     }
 
