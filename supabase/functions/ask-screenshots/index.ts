@@ -187,6 +187,51 @@ const tools: Anthropic.Tool[] = [
       required: ["action"],
     },
   },
+  {
+    name: "respond_with_ui",
+    description: `Return rich UI components inline in the chat. Use this when your response benefits from structured visual display rather than plain text.
+
+Component types:
+- header: Section header. Props: text (string), icon? (SF Symbol)
+- text: Paragraph. Props: text (string), style? ("body" | "caption" | "bold")
+- checklist: Interactive checklist. Props: items [{label, checked, subtitle?}]
+- data_card: Key-value card. Props: title (string), rows [{label, value, icon?}]
+- link_button: URL button. Props: text (string), url (string), icon? (SF Symbol)
+- tip: Helpful note. Props: text (string), icon? (SF Symbol)
+- divider: Separator. No props.
+- comparison_table: Table. Props: headers (string[]), rows (string[][])
+- map_link: Maps link. Props: address (string), label? (string)
+- price_chart: Line chart. Props: title (string), points [{date: "YYYY-MM-DD", value: number}], currency? (string), target_price? (number)
+- progress_gauge: Circular progress. Props: label (string), current (number), target (number), unit? (string), subtitle? (string)
+- timeline: Event timeline. Props: items [{date, title, subtitle?, icon?, highlighted?}]
+
+Use SF Symbol names for icons (e.g. "cart", "dollarsign.circle", "clock", "star.fill").`,
+    input_schema: {
+      type: "object" as const,
+      properties: {
+        components: {
+          type: "array",
+          description: "Array of UI components to render",
+          items: {
+            type: "object",
+            properties: {
+              type: {
+                type: "string",
+                enum: [
+                  "header", "text", "checklist", "data_card", "link_button",
+                  "action_button", "tip", "divider", "comparison_table",
+                  "map_link", "price_chart", "image_carousel",
+                  "progress_gauge", "timeline",
+                ],
+              },
+            },
+            required: ["type"],
+          },
+        },
+      },
+      required: ["components"],
+    },
+  },
 ];
 
 // ─── Tool Execution ──────────────────────────────────────────
@@ -218,6 +263,8 @@ async function executeTool(
       return await createAutomation(input, userId, supabase);
     case "manage_collection":
       return await manageCollection(input, userId, supabase);
+    case "respond_with_ui":
+      return JSON.stringify({ success: true, message: "UI components displayed" });
     default:
       return JSON.stringify({ error: `Unknown tool: ${name}` });
   }
@@ -467,6 +514,7 @@ You have access to powerful tools:
 - **get_screenshot_detail**: Get full details of a specific screenshot
 - **create_automation**: Set up persistent automations (price tracking, reminders, etc.)
 - **manage_collection**: Organize screenshots into collections
+- **respond_with_ui**: Display rich UI components (price charts, data cards, timelines, progress gauges) inline in chat
 
 When a user asks something:
 1. Check if the user already has relevant automations — look at the active automations below and use query_automations if needed
@@ -480,6 +528,12 @@ You are an agent that ACTS, not just a chatbot that talks.
 
 User's active automations:
 ${automationContext || "No automations set up yet."}
+
+When presenting structured data, prefer using respond_with_ui with appropriate components rather than plain text:
+- Price history → use price_chart component
+- Product comparisons → use comparison_table or data_card
+- Step-by-step events → use timeline
+- Progress toward a goal → use progress_gauge
 
 User's recent screenshots for context:
 ${screenshotContext || "No screenshots saved yet."}`;
@@ -684,6 +738,14 @@ Deno.serve(async (req) => {
             supabase
           );
 
+          // Emit A2UI components directly to client
+          if (toolCall.name === "respond_with_ui") {
+            const components = (toolCall.input as Record<string, unknown>).components;
+            if (Array.isArray(components)) {
+              await sseEvent(writer, "components", { components });
+            }
+          }
+
           const parsedResult = JSON.parse(result);
           const summary = summarizeToolResult(toolCall.name, parsedResult);
 
@@ -761,6 +823,8 @@ function describeToolStart(name: string): string {
       return "Creating automation...";
     case "manage_collection":
       return "Managing collection...";
+    case "respond_with_ui":
+      return "Preparing results...";
     default:
       return `Using ${name}...`;
   }
@@ -797,6 +861,8 @@ function describeToolCall(
       return input.action === "create"
         ? `Creating collection "${input.name}"`
         : "Adding to collection";
+    case "respond_with_ui":
+      return "Preparing rich results";
     default:
       return `Using ${name}`;
   }
@@ -833,6 +899,8 @@ function summarizeToolResult(
       return "Automation created";
     case "manage_collection":
       return result.message as string || "Collection updated";
+    case "respond_with_ui":
+      return "Results displayed";
     default:
       return "Done";
   }
