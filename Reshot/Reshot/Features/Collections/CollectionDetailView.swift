@@ -71,7 +71,6 @@ struct CollectionDetailView: View {
                         selectedScreenshot = screenshot
                     }
                 }
-                .frame(minHeight: 400)
                 .padding(.horizontal, AppSpacing.lg)
                 .padding(.bottom, AppSpacing.xxl)
             }

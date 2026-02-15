@@ -19,18 +19,14 @@ struct MasonryGrid<Content: View, Item: Identifiable>: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            let columnWidth = (geometry.size.width - CGFloat(columns - 1) * spacing) / CGFloat(columns)
-
-            HStack(alignment: .top, spacing: spacing) {
-                ForEach(0..<columns, id: \.self) { columnIndex in
-                    LazyVStack(spacing: spacing) {
-                        ForEach(itemsForColumn(columnIndex)) { item in
-                            content(item)
-                                .frame(width: columnWidth)
-                        }
+        HStack(alignment: .top, spacing: spacing) {
+            ForEach(0..<columns, id: \.self) { columnIndex in
+                LazyVStack(spacing: spacing) {
+                    ForEach(itemsForColumn(columnIndex)) { item in
+                        content(item)
                     }
                 }
+                .frame(maxWidth: .infinity)
             }
         }
     }
