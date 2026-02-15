@@ -57,6 +57,8 @@
 		1ca9e80d594f5gb8c8f6997d /* RestockConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430d898c7d5456220bgf7cg3; };		5E36C2C3B5AA4886B96A0976 /* FlightStatusConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A041B4BED14E328ED8618E; };
 		D71DB18A19834616B4FEADB0 /* AutomationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A8ECC3EB37468D9F6A02D2; };
 		C428105770D8494982587A90 /* AutomationDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B73BAAC54782447083BD7FAB; };		1F9B4A2C95CD44159DEC642F /* AutomationDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28334A7C46694CEFA846254F; };		77813853C3C04DBABF727388 /* MasonryGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 101F2E9F43EF4678B5D2AF71; };
+		FD100001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD200001; };
+		FD100002 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD200002; };
 
 
 
@@ -113,6 +115,8 @@
 		430d898c7d5456220bgf7cg3 /* RestockConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestockConfigView.swift; sourceTree = "<group>"; };		00A041B4BED14E328ED8618E /* FlightStatusConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightStatusConfigView.swift; sourceTree = "<group>"; };
 		68A8ECC3EB37468D9F6A02D2 /* AutomationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailView.swift; sourceTree = "<group>"; };
 		B73BAAC54782447083BD7FAB /* AutomationDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailSheet.swift; sourceTree = "<group>"; };		28334A7C46694CEFA846254F /* AutomationDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailViewModel.swift; sourceTree = "<group>"; };		101F2E9F43EF4678B5D2AF71 /* MasonryGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MasonryGrid.swift; sourceTree = "<group>"; };
+		FD200001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		FD200002 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 
 
 
@@ -214,8 +218,18 @@
 				F4000055 /* Ask */,
 				F4000056 /* Auth */,
 				F4000057 /* Onboarding */,
+				FD400001 /* Settings */,
 			);
 			path = Features;
+			sourceTree = "<group>";
+		};
+		FD400001 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				FD200001 /* SettingsView.swift */,
+				FD200002 /* SettingsViewModel.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		F4000051 /* Feed */ = {
@@ -438,6 +452,8 @@
 				C428105770D8494982587A90 /* AutomationDetailSheet.swift in Sources */,
 				1F9B4A2C95CD44159DEC642F /* AutomationDetailViewModel.swift in Sources */,
 				77813853C3C04DBABF727388 /* MasonryGrid.swift in Sources */,
+				FD100001 /* SettingsView.swift in Sources */,
+				FD100002 /* SettingsViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

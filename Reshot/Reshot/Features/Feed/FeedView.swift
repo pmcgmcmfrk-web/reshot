@@ -7,8 +7,6 @@ struct FeedView: View {
     @State private var selectedScreenshot: Screenshot?
     @State private var cardsAppeared = false
     @State private var showSettings = false
-    @State private var signOutError: String?
-    @State private var isSigningOut = false
 
     private let columns = [
         GridItem(.flexible(), spacing: 10),
@@ -93,37 +91,8 @@ struct FeedView: View {
                     }
                 }
             }
-            .confirmationDialog("Settings", isPresented: $showSettings) {
-                Button("About Reshot") { }
-                Button("Manage Notifications") { }
-                Button("Sign Out", role: .destructive) {
-                    Task { await signOut() }
-                }
-                Button("Cancel", role: .cancel) { }
-            }
-            .alert("Couldn't Sign Out", isPresented: Binding(
-                get: { signOutError != nil },
-                set: { isPresented in
-                    if !isPresented { signOutError = nil }
-                }
-            )) {
-                Button("OK", role: .cancel) { signOutError = nil }
-            } message: {
-                Text(signOutError ?? "Something went wrong. Please try again.")
-            }
-            .overlay {
-                if isSigningOut {
-                    ZStack {
-                        Color.black.opacity(0.18).ignoresSafeArea()
-                        ProgressView("Signing out...")
-                            .padding(.horizontal, 18)
-                            .padding(.vertical, 12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(AppColors.backgroundSecondary)
-                            )
-                    }
-                }
+            .sheet(isPresented: $showSettings) {
+                SettingsView()
             }
         }
         .sheet(item: $selectedScreenshot) { screenshot in
@@ -234,17 +203,4 @@ struct FeedView: View {
         )
     }
 
-    // MARK: - Auth
-
-    private func signOut() async {
-        if isSigningOut { return }
-        isSigningOut = true
-        defer { isSigningOut = false }
-
-        do {
-            try await SupabaseManager.shared.client.auth.signOut()
-        } catch {
-            signOutError = "Please check your connection and try again."
-        }
-    }
 }
