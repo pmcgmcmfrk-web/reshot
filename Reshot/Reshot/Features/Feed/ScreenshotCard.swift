@@ -60,6 +60,8 @@ struct ScreenshotCard: View {
             processingImage
         } else if isDemoImage {
             DemoThumbnail(path: screenshot.imagePath)
+                .frame(maxWidth: .infinity)
+                .aspectRatio(3.0/4.0, contentMode: .fit)
         } else {
             StorageImage(path: screenshot.imagePath, contentMode: .fill) {
                 imagePlaceholder
@@ -149,8 +151,8 @@ struct ScreenshotCard: View {
                     )
             }
         }
-        .aspectRatio(3.0/4.0, contentMode: .fit)
         .frame(maxWidth: .infinity)
+        .aspectRatio(3.0/4.0, contentMode: .fit)
     }
 
     // MARK: - Processing State
@@ -181,8 +183,8 @@ struct ScreenshotCard: View {
                     .symbolEffect(.pulse, options: .repeating)
             }
         }
-        .aspectRatio(3.0/4.0, contentMode: .fit)
         .frame(maxWidth: .infinity)
+        .aspectRatio(3.0/4.0, contentMode: .fit)
         .clipped()
     }
 

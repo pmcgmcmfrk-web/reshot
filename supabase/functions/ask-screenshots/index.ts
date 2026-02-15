@@ -81,9 +81,54 @@ const tools: Anthropic.Tool[] = [
     },
   },
   {
+    name: "query_automations",
+    description:
+      "Search the user's existing automations. Use this FIRST when a user asks about a product, price, flight, or anything that might already have an automation set up. This prevents creating duplicate automations and lets you report on tracking status.",
+    input_schema: {
+      type: "object" as const,
+      properties: {
+        status: {
+          type: "string",
+          enum: ["active", "paused", "triggered", "expired"],
+          description:
+            "Filter by automation status. Omit to return all statuses.",
+        },
+        type: {
+          type: "string",
+          description:
+            "Filter by automation type: price_watch, reminder, restock, flight_status, etc.",
+        },
+        screenshot_id: {
+          type: "string",
+          description:
+            "Filter by the screenshot this automation relates to",
+        },
+      },
+    },
+  },
+  {
+    name: "get_automation_checks",
+    description:
+      "Get the recent check history for a specific automation. Shows past price checks, status checks, and whether any triggered. Use this to answer questions like 'has the price changed?' or 'what happened with my tracking?'",
+    input_schema: {
+      type: "object" as const,
+      properties: {
+        automation_id: {
+          type: "string",
+          description: "The UUID of the automation to get check history for",
+        },
+        limit: {
+          type: "number",
+          description: "Maximum number of checks to return (default 10)",
+        },
+      },
+      required: ["automation_id"],
+    },
+  },
+  {
     name: "create_automation",
     description:
-      "Create a new automation for the user. Automations are persistent background tasks that monitor or act on screenshot-related data. Examples: price tracking, reminders, notifications.",
+      "Create a new automation for the user. IMPORTANT: Always use query_automations first to check if one already exists for this product/item. Automations are persistent background tasks that monitor or act on screenshot-related data. Examples: price tracking, reminders, notifications.",
     input_schema: {
       type: "object" as const,
       properties: {
@@ -165,6 +210,10 @@ async function executeTool(
         userId,
         supabase
       );
+    case "query_automations":
+      return await queryAutomations(input, userId, supabase);
+    case "get_automation_checks":
+      return await getAutomationChecks(input, userId, supabase);
     case "create_automation":
       return await createAutomation(input, userId, supabase);
     case "manage_collection":
@@ -274,6 +323,63 @@ async function getScreenshotDetail(
   return JSON.stringify(data);
 }
 
+async function queryAutomations(
+  input: Record<string, unknown>,
+  userId: string,
+  supabase: ReturnType<typeof createClient>
+): Promise<string> {
+  let query = supabase
+    .from("automations")
+    .select(
+      "id, screenshot_id, type, status, config, last_checked_at, triggered_at, trigger_data, created_at"
+    )
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (input.status) {
+    query = query.eq("status", input.status as string);
+  }
+  if (input.type) {
+    query = query.eq("type", input.type as string);
+  }
+  if (input.screenshot_id) {
+    query = query.eq("screenshot_id", input.screenshot_id as string);
+  }
+
+  const { data, error } = await query;
+  if (error) return JSON.stringify({ error: error.message });
+  return JSON.stringify({ automations: data, count: data?.length || 0 });
+}
+
+async function getAutomationChecks(
+  input: Record<string, unknown>,
+  userId: string,
+  supabase: ReturnType<typeof createClient>
+): Promise<string> {
+  // Verify the automation belongs to the user
+  const { data: automation, error: authError } = await supabase
+    .from("automations")
+    .select("id")
+    .eq("id", input.automation_id as string)
+    .eq("user_id", userId)
+    .single();
+
+  if (authError || !automation) {
+    return JSON.stringify({ error: "Automation not found or access denied" });
+  }
+
+  const { data, error } = await supabase
+    .from("automation_checks")
+    .select("id, result, triggered, checked_at")
+    .eq("automation_id", input.automation_id as string)
+    .order("checked_at", { ascending: false })
+    .limit((input.limit as number) || 10);
+
+  if (error) return JSON.stringify({ error: error.message });
+  return JSON.stringify({ checks: data, count: data?.length || 0 });
+}
+
 async function createAutomation(
   input: Record<string, unknown>,
   userId: string,
@@ -346,10 +452,15 @@ function sseEvent(
 
 // ─── System Prompt ───────────────────────────────────────────
 
-function buildSystemPrompt(screenshotContext: string): string {
+function buildSystemPrompt(
+  screenshotContext: string,
+  automationContext: string
+): string {
   return `You are Reshot's AI agent. You help users find, understand, and take action on their saved screenshots.
 
 You have access to powerful tools:
+- **query_automations**: Check the user's existing automations (price tracking, reminders, etc.)
+- **get_automation_checks**: See the check history and results for a specific automation
 - **web_search**: Search the internet for current prices, information, reviews
 - **web_fetch**: Read the full content of any webpage
 - **query_screenshots**: Search the user's screenshot library
@@ -358,14 +469,17 @@ You have access to powerful tools:
 - **manage_collection**: Organize screenshots into collections
 
 When a user asks something:
-1. Think about what tools you need to fulfill their request
-2. Use tools proactively — don't just describe what you could do, actually DO it
-3. If finding a product price, SEARCH the web and report real results
-4. If creating an automation, actually CREATE it in the database
-5. Be concise but thorough in your final response
-6. Always explain what you did and what the user can expect
+1. Check if the user already has relevant automations — look at the active automations below and use query_automations if needed
+2. If an automation exists for the item they're asking about, report its status and recent check results using get_automation_checks
+3. NEVER suggest creating an automation that already exists — instead report on the existing one
+4. Use tools proactively — don't just describe what you could do, actually DO it
+5. If finding a product price, SEARCH the web and report real results
+6. Be concise but thorough in your final response
 
 You are an agent that ACTS, not just a chatbot that talks.
+
+User's active automations:
+${automationContext || "No automations set up yet."}
 
 User's recent screenshots for context:
 ${screenshotContext || "No screenshots saved yet."}`;
@@ -420,6 +534,24 @@ Deno.serve(async (req) => {
     )
     .join("\n");
 
+  // Load active automations context
+  const { data: automations } = await supabase
+    .from("automations")
+    .select(
+      "id, screenshot_id, type, status, config, last_checked_at, triggered_at, trigger_data, created_at"
+    )
+    .eq("user_id", user.id)
+    .in("status", ["active", "triggered"])
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  const automationContext = (automations || [])
+    .map(
+      (a: any, i: number) =>
+        `[${i + 1}] ID:${a.id} | Type:${a.type} | Status:${a.status} | Screenshot:${a.screenshot_id} | Config:${JSON.stringify(a.config)} | LastChecked:${a.last_checked_at || "never"} | Triggered:${a.triggered_at || "no"}${a.trigger_data ? ` | TriggerData:${JSON.stringify(a.trigger_data)}` : ""}`
+    )
+    .join("\n");
+
   // Set up SSE stream
   const { readable, writable } = new TransformStream<Uint8Array>();
   const writer = writable.getWriter();
@@ -459,7 +591,7 @@ Deno.serve(async (req) => {
         const stream = anthropic.messages.stream({
           model: "claude-sonnet-4-5-20250929",
           max_tokens: 2048,
-          system: buildSystemPrompt(screenshotContext),
+          system: buildSystemPrompt(screenshotContext, automationContext),
           messages,
           tools,
         });
@@ -621,6 +753,10 @@ function describeToolStart(name: string): string {
       return "Browsing your screenshots...";
     case "get_screenshot_detail":
       return "Getting screenshot details...";
+    case "query_automations":
+      return "Checking your automations...";
+    case "get_automation_checks":
+      return "Loading check history...";
     case "create_automation":
       return "Creating automation...";
     case "manage_collection":
@@ -647,6 +783,14 @@ function describeToolCall(
           : "Browsing your screenshot library";
     case "get_screenshot_detail":
       return "Getting screenshot details";
+    case "query_automations":
+      return input.screenshot_id
+        ? "Checking automations for this screenshot"
+        : input.type
+          ? `Looking for ${input.type} automations`
+          : "Checking your automations";
+    case "get_automation_checks":
+      return "Loading automation check history";
     case "create_automation":
       return `Creating: ${input.description || input.type}`;
     case "manage_collection":
@@ -677,6 +821,14 @@ function summarizeToolResult(
     }
     case "get_screenshot_detail":
       return "Screenshot details loaded";
+    case "query_automations": {
+      const count = result.count as number;
+      return `Found ${count} automation${count !== 1 ? "s" : ""}`;
+    }
+    case "get_automation_checks": {
+      const checkCount = result.count as number;
+      return `Loaded ${checkCount} check${checkCount !== 1 ? "s" : ""}`;
+    }
     case "create_automation":
       return "Automation created";
     case "manage_collection":
@@ -700,6 +852,10 @@ function buildWidgetFromToolResult(
       return buildWebResultsWidget(result);
     case "get_screenshot_detail":
       return buildScreenshotDetailWidget(result);
+    case "query_automations":
+      return buildAutomationResultsWidget(result);
+    case "get_automation_checks":
+      return null; // Check history is conveyed in text
     case "create_automation":
       return buildActionWidget("Automation created", result.message as string);
     case "manage_collection":
@@ -792,6 +948,34 @@ function buildActionWidget(
     title,
     subtitle: message,
     items: [],
+  };
+}
+
+function buildAutomationResultsWidget(
+  result: Record<string, unknown>
+): Record<string, unknown> | null {
+  const automations = Array.isArray(result.automations)
+    ? (result.automations as Array<Record<string, unknown>>)
+    : [];
+  if (automations.length === 0) return null;
+
+  return {
+    id: crypto.randomUUID(),
+    type: "action_result",
+    title: "Your Automations",
+    subtitle: `${automations.length} automation${automations.length === 1 ? "" : "s"} found`,
+    items: automations.slice(0, 5).map((a) => {
+      const config =
+        a.config && typeof a.config === "object"
+          ? (a.config as Record<string, unknown>)
+          : {};
+      return {
+        id: asString(a.id),
+        title: asString(config.description) || asString(a.type),
+        subtitle: `Status: ${asString(a.status)} | Last checked: ${asString(a.last_checked_at) || "never"}`,
+        chips: [titleCase(asString(a.type)), titleCase(asString(a.status))],
+      };
+    }),
   };
 }
 
