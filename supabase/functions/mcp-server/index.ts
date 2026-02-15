@@ -199,6 +199,226 @@ function createMcpServer(supabase: ReturnType<typeof createClient>, user: { id: 
     return { content: [{ type: "text", text: `${data.length} items:\n\n${text}` }] };
   });
 
+  // Tool 5: list_automations
+  server.registerTool("list_automations", {
+    title: "List Automations",
+    description: "List your automations (price watches, restock alerts, flight tracking, etc.). Filter by status or type.",
+    inputSchema: {
+      status: z.enum(["all", "active", "triggered", "paused", "expired"]).optional().default("all"),
+      type: z.string().optional().describe("Filter by type: price_watch, restock, flight_status, reminder, expiry_alert"),
+    },
+  }, async ({ status, type }) => {
+    let q = supabase
+      .from("automations")
+      .select("id, type, status, config, last_checked_at, triggered_at, trigger_data, created_at, screenshot_id, screenshots(title, category)")
+      .order("created_at", { ascending: false });
+
+    if (status && status !== "all") q = q.eq("status", status);
+    if (type) q = q.eq("type", type);
+
+    const { data, error } = await q;
+    if (error) return { content: [{ type: "text", text: `Error: ${error.message}` }], isError: true };
+    if (!data?.length) return { content: [{ type: "text", text: "No automations found." }] };
+
+    const text = data.map((a: Record<string, unknown>) => {
+      const s = a.screenshots as Record<string, unknown> | null;
+      const statusEmoji = a.status === "active" ? "🟢" : a.status === "triggered" ? "🔔" : a.status === "paused" ? "⏸️" : "⏹️";
+      return `${statusEmoji} **${a.type}** — ${s?.title || "Unknown screenshot"}\n` +
+        `ID: ${a.id} | Status: ${a.status}\n` +
+        `Config: ${JSON.stringify(a.config)}\n` +
+        `Last checked: ${a.last_checked_at || "never"} | Triggered: ${a.triggered_at || "never"}`;
+    }).join("\n\n---\n\n");
+
+    return { content: [{ type: "text", text: `${data.length} automations:\n\n${text}` }] };
+  });
+
+  // Tool 6: get_automation_detail
+  server.registerTool("get_automation_detail", {
+    title: "Get Automation Detail",
+    description: "Get full details of an automation including its linked screenshot and check history. Use this to see price history, check results, and trigger data.",
+    inputSchema: {
+      automation_id: z.string().describe("UUID of the automation"),
+      include_checks: z.boolean().optional().default(true).describe("Include check history"),
+      checks_limit: z.number().optional().default(50).describe("Max check results to return"),
+    },
+  }, async ({ automation_id, include_checks, checks_limit }) => {
+    const { data: automation, error } = await supabase
+      .from("automations")
+      .select("*, screenshots(id, title, category, summary, source_url, extracted_data)")
+      .eq("id", automation_id)
+      .single();
+
+    if (error || !automation) {
+      return { content: [{ type: "text", text: `Automation not found: ${error?.message || "no data"}` }], isError: true };
+    }
+
+    const result: Record<string, unknown> = { automation };
+
+    if (include_checks) {
+      const { data: checks } = await supabase
+        .from("automation_checks")
+        .select("id, result, triggered, checked_at")
+        .eq("automation_id", automation_id)
+        .order("checked_at", { ascending: false })
+        .limit(checks_limit ?? 50);
+
+      result.checks = checks || [];
+      result.total_checks = checks?.length || 0;
+    }
+
+    return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+  });
+
+  // Tool 7: get_price_history
+  server.registerTool("get_price_history", {
+    title: "Get Price History",
+    description: "Get price check history for a price_watch automation. Shows price over time, min/max, and trend. Useful for answering 'any price changes on X?'",
+    inputSchema: {
+      automation_id: z.string().describe("UUID of a price_watch automation"),
+      days: z.number().optional().default(30).describe("Number of days of history to return"),
+    },
+  }, async ({ automation_id, days }) => {
+    const { data: automation, error: autoErr } = await supabase
+      .from("automations")
+      .select("id, type, config, screenshots(title, extracted_data)")
+      .eq("id", automation_id)
+      .single();
+
+    if (autoErr || !automation) {
+      return { content: [{ type: "text", text: `Automation not found: ${autoErr?.message}` }], isError: true };
+    }
+
+    const since = new Date();
+    since.setDate(since.getDate() - (days ?? 30));
+
+    const { data: checks } = await supabase
+      .from("automation_checks")
+      .select("result, triggered, checked_at")
+      .eq("automation_id", automation_id)
+      .gte("checked_at", since.toISOString())
+      .order("checked_at", { ascending: true });
+
+    if (!checks?.length) {
+      return { content: [{ type: "text", text: "No check history found for this automation in the specified period." }] };
+    }
+
+    const priceHistory = checks.map((c: Record<string, unknown>) => {
+      const result = c.result as Record<string, unknown>;
+      const details = result?.details as Record<string, unknown>;
+      return {
+        date: c.checked_at,
+        price: details?.current_price ?? details?.price ?? null,
+        triggered: c.triggered,
+        summary: result?.summary,
+      };
+    }).filter((p: Record<string, unknown>) => p.price !== null);
+
+    const prices = priceHistory.map((p: Record<string, unknown>) => p.price as number);
+    const screenshot = automation.screenshots as Record<string, unknown>;
+
+    const summary = {
+      product: screenshot?.title || "Unknown product",
+      automation_type: automation.type,
+      period_days: days,
+      total_checks: checks.length,
+      price_points: priceHistory.length,
+      current_price: prices.length > 0 ? prices[prices.length - 1] : null,
+      min_price: prices.length > 0 ? Math.min(...prices) : null,
+      max_price: prices.length > 0 ? Math.max(...prices) : null,
+      avg_price: prices.length > 0 ? +(prices.reduce((a: number, b: number) => a + b, 0) / prices.length).toFixed(2) : null,
+      trend: prices.length >= 2 ? (prices[prices.length - 1] > prices[0] ? "up" : prices[prices.length - 1] < prices[0] ? "down" : "stable") : "insufficient_data",
+      price_history: priceHistory,
+    };
+
+    return {
+      content: [{ type: "text", text: JSON.stringify(summary, null, 2) }],
+    };
+  });
+
+  // Tool 8: create_automation
+  server.registerTool("create_automation", {
+    title: "Create Automation",
+    description: "Create a new automation (price watch, restock alert, etc.) linked to an existing screenshot. The automation will periodically check for changes.",
+    inputSchema: {
+      screenshot_id: z.string().describe("UUID of the screenshot to monitor"),
+      type: z.enum(["price_watch", "restock", "flight_status", "reminder", "expiry_alert"]).describe("Automation type"),
+      config: z.record(z.unknown()).optional().describe("Type-specific config. price_watch: {target_price, direction}. restock: {check_url}. flight_status: {flight_number, date}."),
+    },
+  }, async ({ screenshot_id, type, config }) => {
+    const { data: screenshot, error: ssErr } = await supabase
+      .from("screenshots")
+      .select("id, title")
+      .eq("id", screenshot_id)
+      .single();
+
+    if (ssErr || !screenshot) {
+      return { content: [{ type: "text", text: `Screenshot not found: ${ssErr?.message}` }], isError: true };
+    }
+
+    const { data, error } = await supabase
+      .from("automations")
+      .insert({
+        user_id: user.id,
+        screenshot_id,
+        type,
+        status: "active",
+        config: config || {},
+      })
+      .select()
+      .single();
+
+    if (error) return { content: [{ type: "text", text: `Error creating automation: ${error.message}` }], isError: true };
+
+    return {
+      content: [{
+        type: "text",
+        text: `Automation created!\nType: ${type}\nScreenshot: ${screenshot.title}\nID: ${data.id}\nStatus: active\nConfig: ${JSON.stringify(config || {})}`,
+      }],
+    };
+  });
+
+  // Tool 9: update_automation
+  server.registerTool("update_automation", {
+    title: "Update Automation",
+    description: "Pause, resume, or update the config of an existing automation.",
+    inputSchema: {
+      automation_id: z.string().describe("UUID of the automation"),
+      action: z.enum(["pause", "resume", "update_config"]).describe("Action to take"),
+      config: z.record(z.unknown()).optional().describe("New config (only for update_config action)"),
+    },
+  }, async ({ automation_id, action, config }) => {
+    const updates: Record<string, unknown> = {};
+
+    switch (action) {
+      case "pause":
+        updates.status = "paused";
+        break;
+      case "resume":
+        updates.status = "active";
+        break;
+      case "update_config":
+        if (!config) return { content: [{ type: "text", text: "Config required for update_config action" }], isError: true };
+        updates.config = config;
+        break;
+    }
+
+    const { data, error } = await supabase
+      .from("automations")
+      .update(updates)
+      .eq("id", automation_id)
+      .select("id, type, status, config")
+      .single();
+
+    if (error) return { content: [{ type: "text", text: `Error: ${error.message}` }], isError: true };
+
+    return {
+      content: [{
+        type: "text",
+        text: `Automation ${data.id} updated: ${action} → status: ${data.status}`,
+      }],
+    };
+  });
+
   // Tool 10: create_collection
   server.registerTool("create_collection", {
     title: "Create Collection",
