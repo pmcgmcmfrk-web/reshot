@@ -11,29 +11,236 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const app = new Hono().basePath("/mcp-server");
 
-// Demo test user ID — used when no auth token is provided (e.g. Claude Desktop connector)
-const DEMO_USER_ID = "f8f032d2-0d61-46d5-8561-26ba16244fd3";
+// CORS headers required for Claude Desktop (Electron) cross-origin requests
+const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, Mcp-Session-Id",
+  "Access-Control-Expose-Headers": "Mcp-Session-Id",
+};
+
+// Handle CORS preflight for all routes
+app.options("*", (c) => {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+});
+
+// OAuth client registered in Supabase dashboard
+const OAUTH_CLIENT_ID = "f190f347-7957-4b75-a20d-9d7990a28122";
+const MCP_RESOURCE_URL = `${SUPABASE_URL}/functions/v1/mcp-server/mcp`;
+const RESOURCE_METADATA_URL = `${SUPABASE_URL}/functions/v1/mcp-server/oauth/resource-metadata`;
 
 async function getAuthenticatedClient(req: Request) {
   const authHeader = req.headers.get("Authorization");
 
-  // If auth header provided, validate it and use user-scoped client
-  if (authHeader?.startsWith("Bearer ")) {
-    const token = authHeader.replace("Bearer ", "");
-    const serviceClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-    const { data: { user }, error } = await serviceClient.auth.getUser(token);
-    if (error || !user) {
-      throw new Error("Invalid or expired token");
-    }
-    const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      global: { headers: { Authorization: `Bearer ${token}` } },
-    });
-    return { supabase: userClient, user };
+  if (!authHeader?.startsWith("Bearer ")) {
+    return null; // No auth — caller decides what to do (401 or demo)
   }
 
-  // No auth — use service role client scoped to demo user for hackathon demo
+  const token = authHeader.replace("Bearer ", "");
   const serviceClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-  return { supabase: serviceClient, user: { id: DEMO_USER_ID } };
+  const { data: { user }, error } = await serviceClient.auth.getUser(token);
+  if (error || !user) {
+    throw new Error("Invalid or expired token");
+  }
+  const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  return { supabase: userClient, user };
+}
+
+// ── OAuth Endpoints ────────────────────────────────────────
+
+// RFC 9728: Protected Resource Metadata
+app.get("/oauth/resource-metadata", (c) => {
+  return c.json({
+    resource: MCP_RESOURCE_URL,
+    authorization_servers: [`${SUPABASE_URL}/auth/v1`],
+    scopes_supported: ["openid", "email", "profile"],
+    bearer_methods_supported: ["header"],
+    resource_name: "Reshot MCP Server",
+  }, 200, CORS_HEADERS);
+});
+
+// Consent page — Supabase redirects here with ?authorization_id=xxx
+app.get("/oauth/consent", async (c) => {
+  const authorizationId = c.req.query("authorization_id");
+  if (!authorizationId) {
+    return c.html(renderErrorPage("Missing authorization_id parameter"), 400);
+  }
+
+  // Fetch authorization details from Supabase admin API
+  let appName = "Unknown App";
+  let scopes = "openid email profile";
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/auth/v1/oauth/authorizations/${authorizationId}`,
+      { headers: { Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, apikey: SUPABASE_ANON_KEY } }
+    );
+    if (res.ok) {
+      const details = await res.json();
+      appName = details?.application?.name || details?.client?.name || "Claude Desktop";
+      scopes = details?.scopes || details?.scope || scopes;
+    }
+  } catch {
+    // Fall through with defaults — details are nice-to-have
+  }
+
+  return c.html(renderConsentPage(authorizationId, appName, scopes));
+});
+
+// Handle consent decision (approve or deny)
+app.post("/oauth/consent", async (c) => {
+  const body = await c.req.parseBody();
+  const authorizationId = body["authorization_id"] as string;
+  const action = body["action"] as string;
+
+  if (!authorizationId || !action) {
+    return c.html(renderErrorPage("Missing authorization_id or action"), 400);
+  }
+
+  const serviceClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+  try {
+    let redirectTo: string | undefined;
+
+    if (action === "approve") {
+      // Try SDK method first
+      const result = await (serviceClient.auth.admin as any)?.oauth?.approveAuthorization?.(authorizationId);
+      if (result?.data?.redirect_to) {
+        redirectTo = result.data.redirect_to;
+      } else {
+        // Fallback: direct REST API call
+        const res = await fetch(
+          `${SUPABASE_URL}/auth/v1/oauth/authorizations/${authorizationId}/approve`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+              apikey: SUPABASE_ANON_KEY,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        const data = await res.json();
+        redirectTo = data?.redirect_to || data?.redirect_uri;
+      }
+    } else {
+      // Deny
+      const result = await (serviceClient.auth.admin as any)?.oauth?.denyAuthorization?.(authorizationId);
+      if (result?.data?.redirect_to) {
+        redirectTo = result.data.redirect_to;
+      } else {
+        const res = await fetch(
+          `${SUPABASE_URL}/auth/v1/oauth/authorizations/${authorizationId}/deny`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+              apikey: SUPABASE_ANON_KEY,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        const data = await res.json();
+        redirectTo = data?.redirect_to || data?.redirect_uri;
+      }
+    }
+
+    if (redirectTo) {
+      return c.redirect(redirectTo);
+    }
+    return c.html(renderErrorPage("Could not get redirect URL from Supabase. The authorization may have expired."), 500);
+  } catch (err) {
+    return c.html(renderErrorPage(`Error: ${(err as Error).message}`), 500);
+  }
+});
+
+function renderConsentPage(authorizationId: string, appName: string, scopes: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authorize ${appName} — Reshot</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; padding: 24px;
+    background: #f5f5f7; color: #1d1d1f;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #f5f5f7; }
+    .card { background: #2a2a2a; border-color: #3a3a3a; }
+    .scope-list { background: #333; }
+    .btn-deny { background: #3a3a3a; color: #f5f5f7; }
+    .btn-deny:hover { background: #444; }
+  }
+  .card {
+    background: #fff; border-radius: 16px; padding: 32px;
+    max-width: 420px; width: 100%;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    border: 1px solid #e5e5e7;
+  }
+  .logo { font-size: 40px; margin-bottom: 16px; text-align: center; }
+  h1 { font-size: 20px; font-weight: 600; text-align: center; margin-bottom: 8px; }
+  .subtitle { font-size: 14px; opacity: 0.7; text-align: center; margin-bottom: 24px; }
+  .scope-list {
+    background: #f5f5f7; border-radius: 10px; padding: 16px;
+    margin-bottom: 24px; font-size: 14px;
+  }
+  .scope-item { padding: 6px 0; display: flex; align-items: center; gap: 8px; }
+  .scope-item::before { content: "\\2713"; color: #30d158; font-weight: 700; }
+  .actions { display: flex; gap: 12px; }
+  .btn {
+    flex: 1; padding: 12px 20px; border: none; border-radius: 10px;
+    font-size: 16px; font-weight: 600; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-allow { background: #007aff; color: #fff; }
+  .btn-deny { background: #e5e5e7; color: #1d1d1f; }
+  .footer { text-align: center; margin-top: 16px; font-size: 12px; opacity: 0.5; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">R</div>
+  <h1>Authorize ${appName}</h1>
+  <p class="subtitle">${appName} wants to access your Reshot data</p>
+  <div class="scope-list">
+    <div class="scope-item">View your screenshots and extracted data</div>
+    <div class="scope-item">Access your collections</div>
+    <div class="scope-item">View and manage automations</div>
+    <div class="scope-item">See price history and alerts</div>
+  </div>
+  <form method="POST" action="">
+    <input type="hidden" name="authorization_id" value="${authorizationId}">
+    <div class="actions">
+      <button type="submit" name="action" value="deny" class="btn btn-deny">Deny</button>
+      <button type="submit" name="action" value="approve" class="btn btn-allow">Allow</button>
+    </div>
+  </form>
+  <p class="footer">You can revoke access at any time from your Reshot settings</p>
+</div>
+</body>
+</html>`;
+}
+
+function renderErrorPage(message: string): string {
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Error — Reshot</title>
+<style>
+  body { font-family: system-ui; display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; background: #f5f5f7; color: #1d1d1f; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #f5f5f7; } .card { background: #2a2a2a; } }
+  .card { background: #fff; border-radius: 16px; padding: 32px; max-width: 420px; text-align: center;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+  h1 { font-size: 20px; margin-bottom: 12px; }
+  p { font-size: 14px; opacity: 0.7; }
+</style></head>
+<body><div class="card"><h1>Something went wrong</h1><p>${message}</p></div></body></html>`;
 }
 
 function generatePriceChartHtml(): string {
@@ -678,17 +885,51 @@ function createMcpServer(supabase: ReturnType<typeof createClient>, user: { id: 
 app.all("/mcp", async (c) => {
   let supabase, user;
   try {
-    ({ supabase, user } = await getAuthenticatedClient(c.req.raw));
+    const result = await getAuthenticatedClient(c.req.raw);
+    if (!result) {
+      // No auth token — return 401 with OAuth resource metadata
+      return new Response(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: { code: -32000, message: "Unauthorized" },
+          id: null,
+        }),
+        {
+          status: 401,
+          headers: {
+            ...CORS_HEADERS,
+            "Content-Type": "application/json",
+            "WWW-Authenticate": `Bearer resource_metadata="${RESOURCE_METADATA_URL}"`,
+          },
+        }
+      );
+    }
+    ({ supabase, user } = result);
   } catch (err) {
-    return c.json({ error: (err as Error).message }, 401);
+    return c.json({ error: (err as Error).message }, 401, CORS_HEADERS);
   }
 
   const mcpServer = createMcpServer(supabase, user);
-  const transport = new WebStandardStreamableHTTPServerTransport();
+  // Stateless mode (sessionIdGenerator: undefined) — required for serverless
+  // where each invocation is a fresh process with no persistent state
+  const transport = new WebStandardStreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+  });
   await mcpServer.connect(transport);
-  return transport.handleRequest(c.req.raw);
+  const response = await transport.handleRequest(c.req.raw);
+
+  // Wrap transport response with CORS headers
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(CORS_HEADERS)) {
+    headers.set(key, value);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 });
 
-app.get("/health", (c) => c.json({ status: "ok", server: "reshot-mcp" }));
+app.get("/health", (c) => c.json({ status: "ok", server: "reshot-mcp" }, 200, CORS_HEADERS));
 
 Deno.serve(app.fetch);
