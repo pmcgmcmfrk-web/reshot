@@ -52,6 +52,8 @@
 		FA000004 /* WeeklyDigestSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100004; };
 		FA000005 /* CollectionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100005; };
 		FB100001 /* AutomationConfigBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB200001; };
+		FF100001 /* CalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF200001; };
+		FF100002 /* ContactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF200002; };
 		FC100001 /* AutomationToastBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC200001; };
 		0ba8e70c483e4fa7b7e5886c /* PriceWatchConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329c787b6c4345119afd6bf2; };
 		1ca9e80d594f5gb8c8f6997d /* RestockConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430d898c7d5456220bgf7cg3; };		5E36C2C3B5AA4886B96A0976 /* FlightStatusConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A041B4BED14E328ED8618E; };
@@ -59,6 +61,14 @@
 		C428105770D8494982587A90 /* AutomationDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B73BAAC54782447083BD7FAB; };		1F9B4A2C95CD44159DEC642F /* AutomationDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28334A7C46694CEFA846254F; };		77813853C3C04DBABF727388 /* MasonryGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 101F2E9F43EF4678B5D2AF71; };
 		FD100001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD200001; };
 		FD100002 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD200002; };
+		FE100001 /* ActionComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE200001; };
+		FE100002 /* ActionAgentViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE200002; };
+		FE100003 /* ActionResultSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE200003; };
+		A2221883000744909564333E /* ComponentRendererView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEFFA939DE134B40BF331CCF; };
+		4B875C8407164302952603D4 /* PriceChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF41540940324E9398803C1C; };
+		7A004514B63B4DF498858388 /* ImageCarouselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307870F7F0D041BF9F9DF491; };
+		FE48195DCB444133B7CE7828 /* ProgressGaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6419353856F4116964DF209; };
+		AEB7627252B944FAA26C5828 /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3636F619C934AAA84B45342; };
 
 
 
@@ -110,6 +120,8 @@
 		FA100004 /* WeeklyDigestSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyDigestSheet.swift; sourceTree = "<group>"; };
 		FA100005 /* CollectionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionDetailView.swift; sourceTree = "<group>"; };
 		FB200001 /* AutomationConfigBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationConfigBuilder.swift; sourceTree = "<group>"; };
+		FF200001 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarService.swift; sourceTree = "<group>"; };
+		FF200002 /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
 		FC200001 /* AutomationToastBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationToastBanner.swift; sourceTree = "<group>"; };
 		329c787b6c4345119afd6bf2 /* PriceWatchConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceWatchConfigView.swift; sourceTree = "<group>"; };
 		430d898c7d5456220bgf7cg3 /* RestockConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestockConfigView.swift; sourceTree = "<group>"; };		00A041B4BED14E328ED8618E /* FlightStatusConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightStatusConfigView.swift; sourceTree = "<group>"; };
@@ -117,6 +129,14 @@
 		B73BAAC54782447083BD7FAB /* AutomationDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailSheet.swift; sourceTree = "<group>"; };		28334A7C46694CEFA846254F /* AutomationDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailViewModel.swift; sourceTree = "<group>"; };		101F2E9F43EF4678B5D2AF71 /* MasonryGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MasonryGrid.swift; sourceTree = "<group>"; };
 		FD200001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		FD200002 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		FE200001 /* ActionComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionComponent.swift; sourceTree = "<group>"; };
+		FE200002 /* ActionAgentViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionAgentViewModel.swift; sourceTree = "<group>"; };
+		FE200003 /* ActionResultSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionResultSheet.swift; sourceTree = "<group>"; };
+		CEFFA939DE134B40BF331CCF /* ComponentRendererView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentRendererView.swift; sourceTree = "<group>"; };
+		FF41540940324E9398803C1C /* PriceChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceChartView.swift; sourceTree = "<group>"; };
+		307870F7F0D041BF9F9DF491 /* ImageCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCarouselView.swift; sourceTree = "<group>"; };
+		C6419353856F4116964DF209 /* ProgressGaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressGaugeView.swift; sourceTree = "<group>"; };
+		D3636F619C934AAA84B45342 /* TimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineView.swift; sourceTree = "<group>"; };
 
 
 
@@ -181,6 +201,11 @@
 							60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */,
 				FC200001 /* AutomationToastBanner.swift */,
 				101F2E9F43EF4678B5D2AF71 /* MasonryGrid.swift */,
+				CEFFA939DE134B40BF331CCF /* ComponentRendererView.swift */,
+				FF41540940324E9398803C1C /* PriceChartView.swift */,
+				307870F7F0D041BF9F9DF491 /* ImageCarouselView.swift */,
+				C6419353856F4116964DF209 /* ProgressGaugeView.swift */,
+				D3636F619C934AAA84B45342 /* TimelineView.swift */,
 );
 			path = Components;
 			sourceTree = "<group>";
@@ -192,6 +217,7 @@
 				F2000012 /* Automation.swift */,
 				F2000013 /* Collection.swift */,
 				F2000014 /* ChatMessage.swift */,
+				FE200001 /* ActionComponent.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -200,7 +226,9 @@
 			isa = PBXGroup;
 			children = (
 				FB200001 /* AutomationConfigBuilder.swift */,
+				FF200001 /* CalendarService.swift */,
 				F2000015 /* Config.swift */,
+				FF200002 /* ContactsService.swift */,
 				F20000B1 /* DemoDataProvider.swift */,
 				F2000016 /* SupabaseManager.swift */,
 				F2000017 /* ScreenshotMonitor.swift */,
@@ -249,6 +277,8 @@
 				F2000022 /* DetailSheet.swift */,
 				F2000023 /* ActionRow.swift */,
 				F2000024 /* ExtractedDataView.swift */,
+				FE200002 /* ActionAgentViewModel.swift */,
+				FE200003 /* ActionResultSheet.swift */,
 			);
 			path = Detail;
 			sourceTree = "<group>";
@@ -444,6 +474,8 @@
 				FA000004 /* WeeklyDigestSheet.swift in Sources */,
 				FA000005 /* CollectionDetailView.swift in Sources */,
 				FB100001 /* AutomationConfigBuilder.swift in Sources */,
+				FF100001 /* CalendarService.swift in Sources */,
+				FF100002 /* ContactsService.swift in Sources */,
 				FC100001 /* AutomationToastBanner.swift in Sources */,
 				0ba8e70c483e4fa7b7e5886c /* PriceWatchConfigView.swift in Sources */,
 				1ca9e80d594f5gb8c8f6997d /* RestockConfigView.swift in Sources */,
@@ -454,6 +486,14 @@
 				77813853C3C04DBABF727388 /* MasonryGrid.swift in Sources */,
 				FD100001 /* SettingsView.swift in Sources */,
 				FD100002 /* SettingsViewModel.swift in Sources */,
+				FE100001 /* ActionComponent.swift in Sources */,
+				FE100002 /* ActionAgentViewModel.swift in Sources */,
+				FE100003 /* ActionResultSheet.swift in Sources */,
+				A2221883000744909564333E /* ComponentRendererView.swift in Sources */,
+				4B875C8407164302952603D4 /* PriceChartView.swift in Sources */,
+				7A004514B63B4DF498858388 /* ImageCarouselView.swift in Sources */,
+				FE48195DCB444133B7CE7828 /* ProgressGaugeView.swift in Sources */,
+				AEB7627252B944FAA26C5828 /* TimelineView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
