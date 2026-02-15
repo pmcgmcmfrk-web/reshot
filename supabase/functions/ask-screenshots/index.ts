@@ -211,9 +211,12 @@ Use SF Symbol names for icons (e.g. "cart", "dollarsign.circle", "clock", "star.
       properties: {
         components: {
           type: "array",
-          description: "Array of UI components to render",
+          description:
+            "Array of UI component objects. IMPORTANT: Each component is a FLAT object — all properties sit at the top level alongside 'type'. Do NOT nest properties inside a 'props' sub-object.",
           items: {
             type: "object",
+            description:
+              "A flat component object. Example: {\"type\":\"header\",\"text\":\"Title\",\"icon\":\"star\"} or {\"type\":\"data_card\",\"title\":\"Info\",\"rows\":[{\"label\":\"A\",\"value\":\"1\"}]}. Never wrap properties in a 'props' key.",
             properties: {
               type: {
                 type: "string",
@@ -224,6 +227,26 @@ Use SF Symbol names for icons (e.g. "cart", "dollarsign.circle", "clock", "star.
                   "progress_gauge", "timeline",
                 ],
               },
+              text: { type: "string", description: "Text content (for header, text, tip, link_button, action_button)" },
+              title: { type: "string", description: "Title (for data_card, price_chart)" },
+              icon: { type: "string", description: "SF Symbol name" },
+              style: { type: "string", description: "Text style: body, caption, bold" },
+              items: { type: "array", description: "Array items (for checklist, timeline)" },
+              rows: { type: "array", description: "Data rows (for data_card, comparison_table)" },
+              headers: { type: "array", description: "Column headers (for comparison_table)" },
+              url: { type: "string", description: "URL (for link_button)" },
+              action_type: { type: "string", description: "Action type (for action_button)" },
+              address: { type: "string", description: "Address (for map_link)" },
+              label: { type: "string", description: "Label (for map_link, progress_gauge)" },
+              points: { type: "array", description: "Price data points (for price_chart)" },
+              currency: { type: "string", description: "Currency code (for price_chart)" },
+              target_price: { type: "number", description: "Target price (for price_chart)" },
+              current: { type: "number", description: "Current value (for progress_gauge)" },
+              target: { type: "number", description: "Target value (for progress_gauge)" },
+              unit: { type: "string", description: "Unit (for progress_gauge)" },
+              subtitle: { type: "string", description: "Subtitle (for progress_gauge)" },
+              screenshot_ids: { type: "array", description: "Screenshot IDs (for image_carousel)" },
+              captions: { type: "array", description: "Captions (for image_carousel)" },
             },
             required: ["type"],
           },
@@ -742,7 +765,18 @@ Deno.serve(async (req) => {
           if (toolCall.name === "respond_with_ui") {
             const components = (toolCall.input as Record<string, unknown>).components;
             if (Array.isArray(components)) {
-              await sseEvent(writer, "components", { components });
+              // Flatten any "props" nesting — Claude sometimes wraps
+              // component properties inside a "props" sub-object instead
+              // of placing them at the top level where the iOS decoder
+              // expects them.
+              const flatComponents = components.map((c: Record<string, unknown>) => {
+                if (c.props && typeof c.props === "object" && !Array.isArray(c.props)) {
+                  const { props, ...rest } = c;
+                  return { ...rest, ...(props as Record<string, unknown>) };
+                }
+                return c;
+              });
+              await sseEvent(writer, "components", { components: flatComponents });
             }
           }
 
