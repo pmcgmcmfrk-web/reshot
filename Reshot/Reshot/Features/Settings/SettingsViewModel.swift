@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 final class SettingsViewModel: ObservableObject {
     @Published var userEmail = ""
+    @Published var authProvider = ""
     @Published var accessToken = ""
     @Published var showToken = false
     @Published var copiedField: String?
@@ -34,9 +35,35 @@ final class SettingsViewModel: ObservableObject {
             let session = try await SupabaseManager.shared.client.auth.session
             userEmail = session.user.email ?? "Unknown"
             accessToken = session.accessToken
+
+            // Determine auth provider from identities
+            if let firstIdentity = session.user.identities?.first {
+                authProvider = firstIdentity.provider
+            } else {
+                authProvider = "email"
+            }
         } catch {
             userEmail = "Not signed in"
             accessToken = ""
+            authProvider = ""
+        }
+    }
+
+    var authProviderDisplay: String {
+        switch authProvider {
+        case "google": return "Google"
+        case "apple": return "Apple"
+        case "email": return "Email"
+        default: return authProvider.capitalized
+        }
+    }
+
+    var authProviderIcon: String {
+        switch authProvider {
+        case "google": return "g.circle.fill"
+        case "apple": return "apple.logo"
+        case "email": return "envelope.fill"
+        default: return "person.fill"
         }
     }
 

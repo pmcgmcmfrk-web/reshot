@@ -16,9 +16,13 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(viewModel.userEmail)
                                 .font(.headline)
-                            Text("Signed in")
-                                .font(.caption)
-                                .foregroundStyle(AppColors.textSecondary)
+                            HStack(spacing: 4) {
+                                Image(systemName: viewModel.authProviderIcon)
+                                    .font(.caption2)
+                                Text("Signed in via \(viewModel.authProviderDisplay)")
+                                    .font(.caption)
+                            }
+                            .foregroundStyle(AppColors.textSecondary)
                         }
                     }
                     .padding(.vertical, 4)
