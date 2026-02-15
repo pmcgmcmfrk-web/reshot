@@ -246,7 +246,7 @@ struct ChatBubble: View {
     var body: some View {
         if message.role == "user" {
             userMessage
-        } else if !message.content.isEmpty || !message.toolActions.isEmpty || !message.widgets.isEmpty {
+        } else if !message.content.isEmpty || !message.toolActions.isEmpty || !message.widgets.isEmpty || !message.components.isEmpty {
             assistantMessage
         }
         // Empty streaming messages with no tool actions are hidden —
@@ -287,6 +287,11 @@ struct ChatBubble: View {
                         AskRichWidgetCard(widget: widget)
                     }
                 }
+            }
+
+            // A2UI rich components
+            if !message.components.isEmpty {
+                ComponentRendererView(components: message.components)
             }
 
             // Text content — always use full Markdown rendering (even while streaming)
