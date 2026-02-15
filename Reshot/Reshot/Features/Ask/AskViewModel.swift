@@ -7,6 +7,7 @@ struct LocalChatMessage: Identifiable {
     var content: String
     var toolActions: [ToolAction] = []
     var widgets: [AskWidget] = []
+    var components: [ActionComponent] = []
     var isStreaming: Bool = false
 }
 
@@ -98,8 +99,7 @@ final class AskViewModel: ObservableObject {
             let accessToken = try await getValidAccessToken()
             request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         } catch {
-            try? await SupabaseManager.shared.client.auth.signOut()
-            messages.append(LocalChatMessage(role: "assistant", content: "Your session expired. Please sign in again."))
+            messages.append(LocalChatMessage(role: "assistant", content: "Couldn't connect right now. Please try again."))
             isThinking = false
             return
         }
@@ -154,8 +154,7 @@ final class AskViewModel: ObservableObject {
                     }
                     effectiveStatusCode = retryResponse.statusCode
                 } catch {
-                    try? await SupabaseManager.shared.client.auth.signOut()
-                    messages[assistantIndex].content = "Your session expired. Please sign in again."
+                    messages[assistantIndex].content = "Couldn't connect right now. Please try again."
                     messages[assistantIndex].isStreaming = false
                     isThinking = false
                     return
@@ -164,8 +163,7 @@ final class AskViewModel: ObservableObject {
 
             guard effectiveStatusCode == 200 else {
                 if effectiveStatusCode == 401 {
-                    try? await SupabaseManager.shared.client.auth.signOut()
-                    messages[assistantIndex].content = "Your session expired. Please sign in again."
+                    messages[assistantIndex].content = "Your session expired. Please try again."
                 } else {
                     messages[assistantIndex].content = "Sorry, something went wrong (HTTP \(effectiveStatusCode)). Please try again."
                 }
@@ -238,6 +236,17 @@ final class AskViewModel: ObservableObject {
                     if let widgetData = event["widget"] as? [String: Any],
                        let widget = parseWidget(widgetData) {
                         messages[assistantIndex].widgets.append(widget)
+                    }
+
+                case "components":
+                    if let componentsArray = event["components"] as? [[String: Any]] {
+                        do {
+                            let jsonData = try JSONSerialization.data(withJSONObject: componentsArray)
+                            let decoded = try JSONDecoder().decode([ActionComponent].self, from: jsonData)
+                            messages[assistantIndex].components.append(contentsOf: decoded)
+                        } catch {
+                            print("Failed to decode Ask components: \(error)")
+                        }
                     }
 
                 case "error":
@@ -339,12 +348,16 @@ final class AskViewModel: ObservableObject {
     }
 
     private func getValidAccessToken() async throws -> String {
+        // Always refresh to guarantee a non-expired token —
+        // the Supabase gateway rejects expired JWTs before
+        // the edge function code runs.
         do {
-            let session = try await SupabaseManager.shared.client.auth.session
-            return session.accessToken
-        } catch {
             let refreshed = try await SupabaseManager.shared.client.auth.refreshSession()
             return refreshed.accessToken
+        } catch {
+            // If refresh fails, fall back to current session token
+            let session = try await SupabaseManager.shared.client.auth.session
+            return session.accessToken
         }
     }
 
