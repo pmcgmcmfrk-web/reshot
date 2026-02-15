@@ -459,6 +459,67 @@ function createMcpServer(supabase: ReturnType<typeof createClient>, user: { id: 
     return { content: [{ type: "text", text: `Added ${screenshot_ids.length} screenshot(s) to collection.` }] };
   });
 
+  // ── MCP Resources ──────────────────────────────────────────
+
+  server.registerResource("recent-screenshots", "reshot://screenshots/recent", {
+    title: "Recent Screenshots",
+    description: "Your 10 most recent analyzed screenshots",
+  }, async () => {
+    const { data } = await supabase
+      .from("screenshots")
+      .select("id, title, category, summary, captured_at")
+      .eq("status", "done")
+      .order("captured_at", { ascending: false })
+      .limit(10);
+
+    return {
+      contents: [{
+        uri: "reshot://screenshots/recent",
+        text: JSON.stringify(data || [], null, 2),
+        mimeType: "application/json",
+      }],
+    };
+  });
+
+  server.registerResource("active-automations", "reshot://automations/active", {
+    title: "Active Automations",
+    description: "Your currently active automations (price watches, alerts, etc.)",
+  }, async () => {
+    const { data } = await supabase
+      .from("automations")
+      .select("id, type, status, config, last_checked_at, screenshots(title)")
+      .eq("status", "active")
+      .order("created_at", { ascending: false });
+
+    return {
+      contents: [{
+        uri: "reshot://automations/active",
+        text: JSON.stringify(data || [], null, 2),
+        mimeType: "application/json",
+      }],
+    };
+  });
+
+  server.registerResource("triggered-alerts", "reshot://automations/triggered", {
+    title: "Triggered Alerts",
+    description: "Automations that have recently triggered (price drops, restocks, etc.)",
+  }, async () => {
+    const { data } = await supabase
+      .from("automations")
+      .select("id, type, status, trigger_data, triggered_at, screenshots(title)")
+      .eq("status", "triggered")
+      .order("triggered_at", { ascending: false })
+      .limit(20);
+
+    return {
+      contents: [{
+        uri: "reshot://automations/triggered",
+        text: JSON.stringify(data || [], null, 2),
+        mimeType: "application/json",
+      }],
+    };
+  });
+
   return server;
 }
 
