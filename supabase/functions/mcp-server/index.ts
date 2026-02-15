@@ -33,6 +33,139 @@ async function getAuthenticatedClient(req: Request) {
   return { supabase: userClient, user };
 }
 
+function generatePriceChartHtml(): string {
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    padding: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #e5e5e5; --grid: #333; --line: #60a5fa; --dot: #93c5fd; }
+  }
+  @media (prefers-color-scheme: light) {
+    body { background: #fff; color: #1a1a1a; --grid: #e5e5e7; --line: #2563eb; --dot: #3b82f6; }
+  }
+  .header { margin-bottom: 12px; }
+  .title { font-size: 16px; font-weight: 600; }
+  .subtitle { font-size: 13px; opacity: 0.7; margin-top: 2px; }
+  .stats { display: flex; gap: 16px; margin-bottom: 16px; }
+  .stat { text-align: center; }
+  .stat-value { font-size: 20px; font-weight: 700; }
+  .stat-label { font-size: 11px; opacity: 0.6; text-transform: uppercase; }
+  .trend-up { color: #ef4444; }
+  .trend-down { color: #22c55e; }
+  .trend-stable { color: #a3a3a3; }
+  canvas { width: 100%; height: 200px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="title" id="productName">Loading...</div>
+  <div class="subtitle" id="period"></div>
+</div>
+<div class="stats">
+  <div class="stat"><div class="stat-value" id="currentPrice">-</div><div class="stat-label">Current</div></div>
+  <div class="stat"><div class="stat-value" id="minPrice">-</div><div class="stat-label">Min</div></div>
+  <div class="stat"><div class="stat-value" id="maxPrice">-</div><div class="stat-label">Max</div></div>
+  <div class="stat"><div class="stat-value" id="trendIndicator">-</div><div class="stat-label">Trend</div></div>
+</div>
+<canvas id="chart"></canvas>
+<script type="module">
+import { App } from "https://esm.sh/@modelcontextprotocol/ext-apps@latest";
+
+const app = new App();
+await app.connect();
+
+app.ontoolresult = (result) => {
+  try {
+    const data = typeof result.data === "string" ? JSON.parse(result.data) : result.data;
+    renderChart(data);
+  } catch (e) {
+    document.getElementById("productName").textContent = "Error loading data";
+  }
+};
+
+function renderChart(data) {
+  document.getElementById("productName").textContent = data.product || "Product";
+  document.getElementById("period").textContent = data.period_days + " day history";
+  document.getElementById("currentPrice").textContent = data.current_price != null ? "$" + data.current_price : "-";
+  document.getElementById("minPrice").textContent = data.min_price != null ? "$" + data.min_price : "-";
+  document.getElementById("maxPrice").textContent = data.max_price != null ? "$" + data.max_price : "-";
+
+  const trendEl = document.getElementById("trendIndicator");
+  if (data.trend === "up") { trendEl.textContent = "Up"; trendEl.className = "stat-value trend-up"; }
+  else if (data.trend === "down") { trendEl.textContent = "Down"; trendEl.className = "stat-value trend-down"; }
+  else { trendEl.textContent = "Stable"; trendEl.className = "stat-value trend-stable"; }
+
+  const history = data.price_history || [];
+  if (!history.length) return;
+
+  const canvas = document.getElementById("chart");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.offsetWidth * dpr;
+  canvas.height = canvas.offsetHeight * dpr;
+  ctx.scale(dpr, dpr);
+
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  const pad = { top: 10, right: 10, bottom: 30, left: 50 };
+  const prices = history.map(p => p.price);
+  const minP = Math.min(...prices), maxP = Math.max(...prices);
+  const range = maxP - minP || 1;
+
+  const style = getComputedStyle(document.body);
+  const lineColor = style.getPropertyValue("--line").trim() || "#2563eb";
+  const gridColor = style.getPropertyValue("--grid").trim() || "#e5e5e7";
+  const dotColor = style.getPropertyValue("--dot").trim() || "#3b82f6";
+  const fgColor = style.color;
+
+  // Grid lines
+  ctx.strokeStyle = gridColor; ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (h - pad.top - pad.bottom) * (i / 4);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+    ctx.fillStyle = fgColor; ctx.font = "10px system-ui";
+    ctx.fillText("$" + (maxP - range * i / 4).toFixed(0), 2, y + 3);
+  }
+
+  // Price line
+  ctx.strokeStyle = lineColor; ctx.lineWidth = 2; ctx.lineJoin = "round";
+  ctx.beginPath();
+  history.forEach((p, i) => {
+    const x = pad.left + (w - pad.left - pad.right) * (i / (history.length - 1 || 1));
+    const y = pad.top + (h - pad.top - pad.bottom) * (1 - (p.price - minP) / range);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Data points
+  history.forEach((p, i) => {
+    const x = pad.left + (w - pad.left - pad.right) * (i / (history.length - 1 || 1));
+    const y = pad.top + (h - pad.top - pad.bottom) * (1 - (p.price - minP) / range);
+    ctx.fillStyle = p.triggered ? "#ef4444" : dotColor;
+    ctx.beginPath(); ctx.arc(x, y, p.triggered ? 5 : 3, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Date labels
+  ctx.fillStyle = fgColor; ctx.font = "10px system-ui";
+  [0, Math.floor(history.length / 2), history.length - 1].forEach(i => {
+    if (i >= history.length) return;
+    const x = pad.left + (w - pad.left - pad.right) * (i / (history.length - 1 || 1));
+    const d = new Date(history[i].date);
+    ctx.fillText(d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), x - 15, h - 5);
+  });
+}
+</script>
+</body>
+</html>`;
+}
+
 function createMcpServer(supabase: ReturnType<typeof createClient>, user: { id: string }) {
   const server = new McpServer({
     name: "reshot",
@@ -332,6 +465,9 @@ function createMcpServer(supabase: ReturnType<typeof createClient>, user: { id: 
 
     return {
       content: [{ type: "text", text: JSON.stringify(summary, null, 2) }],
+      _meta: {
+        ui: { resourceUri: "ui://reshot/price-chart" },
+      },
     };
   });
 
@@ -519,6 +655,19 @@ function createMcpServer(supabase: ReturnType<typeof createClient>, user: { id: 
       }],
     };
   });
+
+  // ── MCP App Widget: Price Chart ────────────────────────────
+
+  server.registerResource("price-chart-widget", "ui://reshot/price-chart", {
+    title: "Price Chart Widget",
+    description: "Interactive price history chart",
+  }, async () => ({
+    contents: [{
+      uri: "ui://reshot/price-chart",
+      text: generatePriceChartHtml(),
+      mimeType: "text/html",
+    }],
+  }));
 
   return server;
 }
