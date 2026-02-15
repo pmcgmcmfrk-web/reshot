@@ -12,6 +12,8 @@ struct DetailSheet: View {
     @State private var createdAutomation: Automation?
     @State private var showErrorAlert = false
     @State private var errorMessage: String?
+    @State private var showShareSheet = false
+    @State private var shareItems: [Any] = []
 
     init(screenshot: Screenshot, automationsViewModel: AutomationsViewModel) {
         self.screenshot = screenshot
@@ -153,6 +155,11 @@ struct DetailSheet: View {
                 AutomationDetailSheet(automation: automation)
             }
         }
+        .sheet(isPresented: $showShareSheet) {
+            if !shareItems.isEmpty {
+                ActivityView(activityItems: shareItems)
+            }
+        }
         .alert("Error", isPresented: $showErrorAlert) {
             Button("OK", role: .cancel) { }
         } message: {
@@ -217,18 +224,61 @@ struct DetailSheet: View {
     }
 
     private func handleAction(_ action: SuggestedAction) {
+        let impact = UIImpactFeedbackGenerator(style: .medium)
+        impact.impactOccurred()
+
         switch action.type {
-        case "price_watch", "restock":
+        case "price_watch", "restock", "flight_status":
             createAutomation(type: action.type)
+
+        case "add_calendar", "reminder":
+            createAutomation(type: action.type)
+
         case "open_url":
             if let url = bestOpenUrl() {
                 UIApplication.shared.open(url)
             }
+
         case "share":
-            break
+            prepareShareSheet()
+
+        case "summary", "key_points":
+            // Navigate to Ask tab with this screenshot context
+            NotificationCenter.default.post(
+                name: Notification.Name("navigateToAskWithScreenshot"),
+                object: screenshot
+            )
+            dismiss()
+
+        case "shopping_list", "scale", "directions", "expense":
+            // Create appropriate automation
+            createAutomation(type: action.type)
+
         default:
-            break
+            print("⚠️ Unhandled action type: \(action.type)")
         }
+    }
+
+    private func prepareShareSheet() {
+        var items: [Any] = []
+
+        // Add title and summary
+        if let title = screenshot.title {
+            var shareText = title
+            if let summary = screenshot.summary {
+                shareText += "\n\n\(summary)"
+            }
+            items.append(shareText)
+        }
+
+        // Add URL if available
+        if let urlString = screenshot.sourceUrl,
+           let url = URL(string: urlString) {
+            items.append(url)
+        }
+
+        shareItems = items
+        showShareSheet = true
     }
 
     private func bestOpenUrl() -> URL? {
@@ -423,5 +473,23 @@ struct ToastView: View {
                 .stroke(.white.opacity(0.15), lineWidth: 0.5)
         )
         .padding(.bottom, 32)
+    }
+}
+
+// MARK: - Activity View (Share Sheet)
+
+struct ActivityView: UIViewControllerRepresentable {
+    let activityItems: [Any]
+    let applicationActivities: [UIActivity]? = nil
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(
+            activityItems: activityItems,
+            applicationActivities: applicationActivities
+        )
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {
+        // No update needed
     }
 }
