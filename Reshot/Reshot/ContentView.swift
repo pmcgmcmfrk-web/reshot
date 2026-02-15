@@ -51,6 +51,16 @@ struct ContentView: View {
             selectedTab = 2
             automationsViewModel.clearUnreadCount()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .appDidBecomeActive)) { _ in
+            // App returned to foreground - check for new screenshots
+            print("🔄 App became active - checking for missed screenshots")
+            screenshotMonitor.checkForNewScreenshots()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .backgroundScreenshotCheck)) { _ in
+            // Background fetch triggered - check for new screenshots
+            print("⏰ Background fetch - checking for screenshots")
+            screenshotMonitor.checkForNewScreenshots()
+        }
         .environmentObject(screenshotMonitor)
         .overlay(alignment: .top) {
             if let trigger = automationsViewModel.latestTrigger {
