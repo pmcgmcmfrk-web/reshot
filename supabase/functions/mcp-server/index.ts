@@ -11,26 +11,29 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const app = new Hono().basePath("/mcp-server");
 
+// Demo test user ID — used when no auth token is provided (e.g. Claude Desktop connector)
+const DEMO_USER_ID = "f8f032d2-0d61-46d5-8561-26ba16244fd3";
+
 async function getAuthenticatedClient(req: Request) {
   const authHeader = req.headers.get("Authorization");
-  if (!authHeader?.startsWith("Bearer ")) {
-    throw new Error("Missing or invalid Authorization header");
-  }
-  const token = authHeader.replace("Bearer ", "");
 
-  // Validate token using service role client
+  // If auth header provided, validate it and use user-scoped client
+  if (authHeader?.startsWith("Bearer ")) {
+    const token = authHeader.replace("Bearer ", "");
+    const serviceClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const { data: { user }, error } = await serviceClient.auth.getUser(token);
+    if (error || !user) {
+      throw new Error("Invalid or expired token");
+    }
+    const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    return { supabase: userClient, user };
+  }
+
+  // No auth — use service role client scoped to demo user for hackathon demo
   const serviceClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-  const { data: { user }, error } = await serviceClient.auth.getUser(token);
-  if (error || !user) {
-    throw new Error("Invalid or expired token");
-  }
-
-  // Create user-scoped client (RLS enforced)
-  const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
-
-  return { supabase: userClient, user };
+  return { supabase: serviceClient, user: { id: DEMO_USER_ID } };
 }
 
 function generatePriceChartHtml(): string {
