@@ -62,34 +62,34 @@ Exposes your Reshot data via the [Model Context Protocol](https://modelcontextpr
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    iOS App (SwiftUI)                     │
-│  ┌──────┐ ┌────────────┐ ┌───────────┐ ┌─────────────┐ │
-│  │ Feed │ │ Collections│ │Automations│ │     Ask     │ │
-│  └──┬───┘ └─────┬──────┘ └─────┬─────┘ └──────┬──────┘ │
-│     │           │              │               │        │
-│  PhotoKit    Supabase      Realtime          SSE       │
+│                    iOS App (SwiftUI)                    │
+│  ┌──────┐ ┌────────────┐ ┌───────────┐ ┌─────────────┐  │
+│  │ Feed │ │ Collections│ │Automations│ │     Ask     │  │
+│  └──┬───┘ └─────┬──────┘ └─────┬─────┘ └──────┬──────┘  │
+│     │           │              │              │         │
+│  PhotoKit    Supabase      Realtime          SSE        │
 │  Monitor     Queries       Subscriptions    Streaming   │
 └─────┼───────────┼──────────────┼───────────────┼────────┘
       │           │              │               │
       ▼           ▼              ▼               ▼
 ┌─────────────────────────────────────────────────────────┐
-│                   Supabase Backend                       │
+│                   Supabase Backend                      │
 │                                                         │
-│  ┌──────────────────┐  ┌───────────────────────────┐    │
-│  │  Edge Functions   │  │      PostgreSQL + RLS      │    │
-│  │                   │  │  ┌───────────┐             │    │
-│  │  process-screenshot│  │  │screenshots│             │    │
-│  │  ask-screenshots  │  │  │automations│             │    │
-│  │  action-agent     │  │  │collections│             │    │
-│  │  run-automations  │  │  │aut_checks │             │    │
-│  │  mcp-server       │  │  │messages   │             │    │
-│  └────────┬──────────┘  │  └───────────┘             │    │
-│           │             │  pgvector · pg_cron         │    │
-│           ▼             └───────────────────────────┘    │
-│  ┌─────────────────┐  ┌────────────────┐                │
-│  │   Claude API     │  │  Brave Search  │                │
-│  │  (Anthropic SDK) │  │      API       │                │
-│  └─────────────────┘  └────────────────┘                │
+│  ┌──────────────────--┐  ┌───────────────────────────┐  │
+│  │  Edge Functions    │  │      PostgreSQL + RLS     │  │
+│  │                    │  │  ┌───────────┐            │  │
+│  │  process-screenshot│  │  │screenshots│            │  │
+│  │  ask-screenshots   │  │  │automations│            │  │
+│  │  action-agent      │  │  │collections│            │  │
+│  │  run-automations   │  │  │aut_checks │            │  │
+│  │  mcp-server        │  │  │messages   │            │  │
+│  └────────┬──────────-┘  │  └───────────┘            │  │
+│           │              │  pgvector · pg_cron       │  │
+│           ▼              └───────────────────────────┘  │
+│  ┌─────────────────-┐  ┌────────────────┐               │
+│  │   Claude API     │  │  Brave Search  │               │
+│  │  (Anthropic SDK) │  │      API       │               │
+│  └─────────────────-┘  └────────────────┘               │
 └─────────────────────────────────────────────────────────┘
 ```
 
