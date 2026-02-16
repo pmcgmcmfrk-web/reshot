@@ -163,21 +163,7 @@ struct ReshotApp: App {
             _ = try await SupabaseManager.shared.client.auth.session
             isAuthenticated = true
         } catch {
-            // Auto-login for testing
-            #if DEBUG
-            do {
-                try await SupabaseManager.shared.client.auth.signIn(
-                    email: "test@reshot.app",
-                    password: "CHANGE_ME"
-                )
-                isAuthenticated = true
-            } catch {
-                print("Auto-login failed: \(error)")
-                isAuthenticated = false
-            }
-            #else
             isAuthenticated = false
-            #endif
         }
         isCheckingAuth = false
     }
