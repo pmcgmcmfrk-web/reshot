@@ -7,15 +7,35 @@ final class FeedViewModel: ObservableObject {
     @Published var selectedCategory: String? = nil
     @Published var isLoading = false
     @Published var quickActionScreenshot: Screenshot? = nil
+    @Published var insightCard: InsightCard? = nil
+    @Published var searchText: String = ""
+    @Published var searchResults: [UUID]? = nil  // nil = not searching, [] = no results
+    @Published var isSearching = false
+
+    struct InsightCard: Identifiable {
+        let id = UUID()
+        let icon: String
+        let title: String
+        let subtitle: String
+        let actionLabel: String
+        let actionPrompt: String
+    }
 
     private var realtimeChannel: RealtimeChannelV2?
 
-    /// Filtered screenshots based on selected category (client-side filtering)
+    /// Filtered screenshots based on selected category and search results
     var screenshots: [Screenshot] {
-        guard let category = selectedCategory else {
-            return allScreenshots
+        var base: [Screenshot]
+        if let category = selectedCategory {
+            base = allScreenshots.filter { $0.category == category }
+        } else {
+            base = allScreenshots
         }
-        return allScreenshots.filter { $0.category == category }
+        if let results = searchResults {
+            let idOrder = Dictionary(uniqueKeysWithValues: results.enumerated().map { ($1, $0) })
+            base = base.filter { idOrder[$0.id] != nil }.sorted { (idOrder[$0.id] ?? 999) < (idOrder[$1.id] ?? 999) }
+        }
+        return base
     }
 
     /// Unique categories from all screenshots, sorted by count (most first)
@@ -190,6 +210,100 @@ final class FeedViewModel: ObservableObject {
             allScreenshots.removeAll { $0.id == screenshot.id }
         } catch {
             print("Delete error: \(error)")
+        }
+    }
+
+    func semanticSearch() async {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else {
+            searchResults = nil
+            return
+        }
+        isSearching = true
+        do {
+            let accessToken = try await SupabaseManager.shared.client.auth.session.accessToken
+            let url = Config.supabaseURL.appendingPathComponent("functions/v1/semantic-search")
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(Config.supabaseAnonKey, forHTTPHeaderField: "apikey")
+            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+            request.httpBody = try JSONSerialization.data(withJSONObject: ["query": query])
+
+            let (data, _) = try await URLSession.shared.data(for: request)
+            if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let results = json["results"] as? [String] {
+                searchResults = results.compactMap { UUID(uuidString: $0) }
+            }
+        } catch {
+            print("Search error: \(error)")
+        }
+        isSearching = false
+    }
+
+    func clearSearch() {
+        searchText = ""
+        searchResults = nil
+    }
+
+    func generateInsight() {
+        let done = allScreenshots.filter { $0.status == "done" }
+        guard done.count >= 3 else { return }
+
+        // Check for travel connections (flight + hotel in same city)
+        let flights = done.filter { $0.category == "flight" }
+        let hotels = done.filter { $0.category == "hotel" }
+        if let flight = flights.first, !hotels.isEmpty {
+            let dest = flight.extractedData?["arrival"]?.stringValue ?? flight.extractedData?["destination"]?.stringValue
+            if dest != nil {
+                insightCard = InsightCard(
+                    icon: "sparkles",
+                    title: "Trip detected",
+                    subtitle: "You have a flight and hotel saved — want me to organize a trip collection?",
+                    actionLabel: "Create Trip",
+                    actionPrompt: "Create a trip collection with my flight and hotel screenshots"
+                )
+                return
+            }
+        }
+
+        // Check for multiple recipes
+        let recipes = done.filter { $0.category == "recipe" }
+        if recipes.count >= 2 {
+            insightCard = InsightCard(
+                icon: "fork.knife",
+                title: "\(recipes.count) recipes saved",
+                subtitle: "Want a combined shopping list for all your recipes?",
+                actionLabel: "Shopping List",
+                actionPrompt: "Generate a combined shopping list from all my saved recipes"
+            )
+            return
+        }
+
+        // Check for duplicate products (price comparison opportunity)
+        let products = done.filter { $0.category == "product" }
+        if products.count >= 3 {
+            insightCard = InsightCard(
+                icon: "tag",
+                title: "\(products.count) products tracked",
+                subtitle: "Want me to find the best deals across your saved products?",
+                actionLabel: "Compare Prices",
+                actionPrompt: "Compare prices for all the products I've saved and find the best deals"
+            )
+            return
+        }
+
+        // Weekly summary if 5+ screenshots this week
+        let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date())!
+        let thisWeek = done.filter { ($0.createdAt ?? Date.distantPast) > weekAgo }
+        if thisWeek.count >= 5 {
+            insightCard = InsightCard(
+                icon: "chart.bar",
+                title: "Busy week!",
+                subtitle: "You saved \(thisWeek.count) screenshots — want a summary?",
+                actionLabel: "Summarize",
+                actionPrompt: "Summarize what I saved this week"
+            )
         }
     }
 

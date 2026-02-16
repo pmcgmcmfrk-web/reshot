@@ -16,6 +16,33 @@ struct FeedView: View {
                 AppColors.background.ignoresSafeArea()
 
                 VStack(spacing: 0) {
+                    // Search bar
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundColor(AppColors.textTertiary)
+                            .font(.system(size: 14))
+
+                        TextField("Search screenshots...", text: $viewModel.searchText)
+                            .font(AppTypography.body)
+                            .submitLabel(.search)
+                            .onSubmit { Task { await viewModel.semanticSearch() } }
+
+                        if viewModel.isSearching {
+                            ProgressView()
+                                .scaleEffect(0.7)
+                                .tint(AppColors.accentPrimary)
+                        } else if !viewModel.searchText.isEmpty {
+                            Button { viewModel.clearSearch() } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundColor(AppColors.textTertiary)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(.systemGray6)))
+                    .padding(.horizontal, AppSpacing.lg)
+
                     // Filter chips
                     FilterChips(selected: $viewModel.selectedCategory, categories: viewModel.availableCategories)
                         .padding(.vertical, AppSpacing.sm)
@@ -132,6 +159,7 @@ struct FeedView: View {
         }
         .task {
             await viewModel.loadScreenshots()
+            viewModel.generateInsight()
             withAnimation {
                 cardsAppeared = true
             }
