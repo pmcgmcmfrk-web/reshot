@@ -150,6 +150,19 @@ final class FeedViewModel: ObservableObject {
         }
     }
 
+    func deleteScreenshot(_ screenshot: Screenshot) async {
+        do {
+            try await SupabaseManager.shared.client
+                .from("screenshots")
+                .delete()
+                .eq("id", value: screenshot.id)
+                .execute()
+            screenshots.removeAll { $0.id == screenshot.id }
+        } catch {
+            print("Delete error: \(error)")
+        }
+    }
+
     func unsubscribe() {
         Task {
             await realtimeChannel?.unsubscribe()
