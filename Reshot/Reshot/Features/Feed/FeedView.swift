@@ -67,6 +67,14 @@ struct FeedView: View {
                             .transition(.move(edge: .top).combined(with: .opacity))
                     }
 
+                    // Cross-screenshot insight card
+                    if let insight = viewModel.insightCard, viewModel.selectedCategory == nil {
+                        insightCardView(insight)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .padding(.horizontal, AppSpacing.lg)
+                            .padding(.bottom, AppSpacing.sm)
+                    }
+
                     // Screenshot feed
                     if viewModel.isLoading && viewModel.screenshots.isEmpty {
                         Spacer()
@@ -260,6 +268,48 @@ struct FeedView: View {
         .background(
             Capsule()
                 .fill(Color(.systemGray6))
+        )
+    }
+
+    // MARK: - Insight Card
+
+    private func insightCardView(_ insight: FeedViewModel.InsightCard) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: insight.icon)
+                .font(.system(size: 20))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(AppColors.accentGradient)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(insight.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(AppColors.textPrimary)
+                Text(insight.subtitle)
+                    .font(.system(size: 12))
+                    .foregroundColor(AppColors.textSecondary)
+                    .lineLimit(2)
+            }
+
+            Spacer()
+
+            Button {
+                withAnimation { viewModel.insightCard = nil }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(AppColors.textTertiary)
+                    .padding(5)
+                    .background(Circle().fill(Color(.systemGray5)))
+            }
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 14)
+                .fill(Color(.systemBackground))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(AppColors.accentPrimary.opacity(0.2), lineWidth: 0.5)
         )
     }
 
