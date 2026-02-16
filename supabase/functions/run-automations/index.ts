@@ -1,6 +1,7 @@
+import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY")!;
+const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -32,9 +33,10 @@ interface CheckResult {
   details: Record<string, unknown>;
 }
 
-// ── Gemini check with Google Search grounding ──────────────────────────────
+// ── Claude check with web search ────────────────────────────────────────────
 
 async function checkAutomation(
+  anthropic: Anthropic,
   automation: AutomationRow,
   screenshot: ScreenshotRow
 ): Promise<CheckResult> {
@@ -53,7 +55,7 @@ ORIGINAL SCREENSHOT DATA:
 - Source URL: ${screenshot.source_url || "none"}
 
 YOUR TASK:
-Use Google Search to find CURRENT information and determine if this automation's condition has been met.
+Search the web to find CURRENT information and determine if this automation's condition has been met.
 
 For each type, here's what to check:
 - price_watch: Search for the product's current price. Compare against the target price or original price in config.
@@ -77,34 +79,25 @@ Return ONLY valid JSON (no markdown fences):
   }
 }`;
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        tools: [{ google_search: {} }],
-        generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 1024,
-        },
-      }),
-    }
-  );
+  const response = await anthropic.messages.create({
+    model: "claude-sonnet-4-5-20250929",
+    max_tokens: 1024,
+    messages: [{ role: "user", content: prompt }],
+    tools: [
+      {
+        type: "web_search_20250305",
+        name: "web_search",
+        max_uses: 3,
+      },
+    ],
+  });
 
-  if (!response.ok) {
-    const errBody = await response.text();
-    throw new Error(`Gemini API error ${response.status}: ${errBody}`);
-  }
-
-  const result = await response.json();
-  const candidate = result.candidates?.[0];
-
+  // Extract text blocks from Claude's response
   let responseText = "";
-  for (const part of candidate?.content?.parts || []) {
-    if (part.text) responseText += part.text;
+  for (const block of response.content) {
+    if (block.type === "text") {
+      responseText += block.text;
+    }
   }
 
   const cleanJson = responseText
@@ -114,7 +107,7 @@ Return ONLY valid JSON (no markdown fences):
 
   const jsonMatch = cleanJson.match(/\{[\s\S]*\}/);
   if (!jsonMatch) {
-    throw new Error("No JSON found in Gemini response");
+    throw new Error("No JSON found in Claude response");
   }
 
   return JSON.parse(jsonMatch[0]) as CheckResult;
@@ -168,6 +161,7 @@ Deno.serve(async (req) => {
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+  const anthropic = new Anthropic({ apiKey: ANTHROPIC_API_KEY });
 
   // This function can be called via cron (no auth) or manually (with auth)
   // For cron invocations, we use service role key and process all users
@@ -238,8 +232,24 @@ Deno.serve(async (req) => {
       continue;
     }
 
+    // Skip if not enough time has elapsed based on check_frequency
+    const freq = (automation.config as Record<string, unknown>)?.check_frequency as string || "every_6h";
+    const lastChecked = automation.last_checked_at ? new Date(automation.last_checked_at).getTime() : 0;
+    const now = Date.now();
+    const intervals: Record<string, number> = {
+      "hourly": 60 * 60 * 1000,
+      "every_6h": 6 * 60 * 60 * 1000,
+      "daily": 24 * 60 * 60 * 1000,
+      "weekly": 7 * 24 * 60 * 60 * 1000,
+    };
+    const interval = intervals[freq] || intervals["every_6h"];
+    if (lastChecked && (now - lastChecked) < interval * 0.9) {
+      results.push({ id: automation.id, type: automation.type, triggered: false, summary: "Skipped (not due)" });
+      continue;
+    }
+
     try {
-      const checkResult = await checkAutomation(automation, screenshot);
+      const checkResult = await checkAutomation(anthropic, automation, screenshot);
 
       // Insert check record for history/audit
       await supabase.from("automation_checks").insert({
