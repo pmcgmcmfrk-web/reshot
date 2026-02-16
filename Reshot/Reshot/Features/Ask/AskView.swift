@@ -33,6 +33,11 @@ struct AskView: View {
                 }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .askFollowUp)) { notification in
+            if let suggestion = notification.object as? String {
+                viewModel.sendMessage(suggestion)
+            }
+        }
     }
 
     // MARK: - Welcome State
@@ -300,10 +305,44 @@ struct ChatBubble: View {
                     .markdownTheme(.reshot)
                     .tint(AppColors.accentPrimary)
             }
+
+            // Follow-up suggestion chips
+            if !message.suggestions.isEmpty && !message.isStreaming {
+                followUpChips
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppSpacing.lg)
         .padding(.vertical, 6)
+    }
+
+    // MARK: - Follow-Up Chips
+
+    private var followUpChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(message.suggestions, id: \.self) { suggestion in
+                    Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        NotificationCenter.default.post(name: .askFollowUp, object: suggestion)
+                    } label: {
+                        Text(suggestion)
+                            .font(AppTypography.caption.weight(.medium))
+                            .foregroundColor(AppColors.accentPrimary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(
+                                Capsule().fill(AppColors.accentPrimary.opacity(0.1))
+                            )
+                            .overlay(
+                                Capsule().stroke(AppColors.accentPrimary.opacity(0.25), lineWidth: 0.5)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.top, 4)
     }
 
     // MARK: - Tool Actions (Collapsible)
@@ -635,6 +674,12 @@ extension Theme {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .markdownMargin(top: 8, bottom: 8)
         }
+}
+
+// MARK: - Notification Names
+
+extension Notification.Name {
+    static let askFollowUp = Notification.Name("askFollowUp")
 }
 
 // MARK: - Button Style

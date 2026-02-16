@@ -819,6 +819,50 @@ Deno.serve(async (req) => {
         messages.push({ role: "user", content: toolResults });
       }
 
+      // Generate follow-up suggestions
+      try {
+        // Collect the final assistant text from the last response
+        const lastAssistantContent = messages
+          .filter((m) => m.role === "assistant")
+          .pop();
+        const fullAssistantText = lastAssistantContent
+          ? typeof lastAssistantContent.content === "string"
+            ? lastAssistantContent.content
+            : Array.isArray(lastAssistantContent.content)
+              ? (lastAssistantContent.content as Anthropic.ContentBlock[])
+                  .filter((b): b is Anthropic.TextBlock => b.type === "text")
+                  .map((b) => b.text)
+                  .join("")
+              : ""
+          : "";
+
+        const suggestionResponse = await anthropic.messages.create({
+          model: "claude-sonnet-4-5-20250929",
+          max_tokens: 200,
+          temperature: 0.7,
+          system:
+            'Generate 2-3 short follow-up question suggestions (max 6 words each) based on the conversation. Return ONLY a JSON array of strings. Example: ["Track this price?", "Compare alternatives?", "Show similar items?"]',
+          messages: [
+            ...messages.slice(-4),
+            {
+              role: "assistant" as const,
+              content: fullAssistantText || "I found some results for you.",
+            },
+          ],
+        });
+        const sugText =
+          suggestionResponse.content[0].type === "text"
+            ? suggestionResponse.content[0].text
+            : "[]";
+        const sugMatch = sugText.match(/\[[\s\S]*?\]/);
+        if (sugMatch) {
+          const suggestions = JSON.parse(sugMatch[0]);
+          await sseEvent(writer, "suggestions", { suggestions });
+        }
+      } catch (e) {
+        console.log("Suggestions generation skipped:", e);
+      }
+
       await sseEvent(writer, "done", { actions_taken: actionsTaken });
     } catch (error) {
       await sseEvent(writer, "error", { message: String(error) });

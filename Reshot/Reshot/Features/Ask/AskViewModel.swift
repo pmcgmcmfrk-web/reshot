@@ -8,6 +8,7 @@ struct LocalChatMessage: Identifiable {
     var toolActions: [ToolAction] = []
     var widgets: [AskWidget] = []
     var components: [ActionComponent] = []
+    var suggestions: [String] = []
     var isStreaming: Bool = false
 }
 
@@ -247,6 +248,11 @@ final class AskViewModel: ObservableObject {
                         } catch {
                             print("Failed to decode Ask components: \(error)")
                         }
+                    }
+
+                case "suggestions":
+                    if let sugArray = event["suggestions"] as? [String] {
+                        messages[assistantIndex].suggestions = sugArray
                     }
 
                 case "error":
