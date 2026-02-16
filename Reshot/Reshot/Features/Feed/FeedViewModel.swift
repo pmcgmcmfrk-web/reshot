@@ -6,6 +6,7 @@ final class FeedViewModel: ObservableObject {
     @Published var allScreenshots: [Screenshot] = []
     @Published var selectedCategory: String? = nil
     @Published var isLoading = false
+    @Published var quickActionScreenshot: Screenshot? = nil
 
     private var realtimeChannel: RealtimeChannelV2?
 
@@ -101,7 +102,20 @@ final class FeedViewModel: ObservableObject {
             for await update in updates {
                 if let updated: Screenshot = try? update.decodeRecord(as: Screenshot.self, decoder: .iso8601) {
                     if let idx = self.allScreenshots.firstIndex(where: { $0.id == updated.id }) {
+                        let wasProcessing = self.allScreenshots[idx].status == "processing"
                         self.allScreenshots[idx] = updated
+
+                        if wasProcessing && updated.status == "done" {
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                                self.quickActionScreenshot = updated
+                            }
+                            Task {
+                                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                                if self.quickActionScreenshot?.id == updated.id {
+                                    withAnimation { self.quickActionScreenshot = nil }
+                                }
+                            }
+                        }
                     }
                 }
             }

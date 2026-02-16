@@ -34,6 +34,12 @@ struct FeedView: View {
                             .padding(.vertical, AppSpacing.xs)
                     }
 
+                    // Quick action banner for newly processed screenshot
+                    if let qs = viewModel.quickActionScreenshot {
+                        quickActionBanner(for: qs)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+
                     // Screenshot feed
                     if viewModel.isLoading && viewModel.screenshots.isEmpty {
                         Spacer()
@@ -227,6 +233,101 @@ struct FeedView: View {
             Capsule()
                 .fill(Color(.systemGray6))
         )
+    }
+
+    // MARK: - Quick Action Banner
+
+    private func quickActionBanner(for screenshot: Screenshot) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                Image(systemName: categoryIcon(screenshot.category))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(AppColors.accentPrimary)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(screenshot.title ?? "Screenshot analyzed")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(AppColors.textPrimary)
+                        .lineLimit(1)
+                    Text("\(FilterChips.displayName(for: screenshot.category ?? "other")) detected")
+                        .font(.system(size: 11))
+                        .foregroundColor(AppColors.textTertiary)
+                }
+
+                Spacer()
+
+                Button {
+                    withAnimation { viewModel.quickActionScreenshot = nil }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(AppColors.textTertiary)
+                        .padding(6)
+                        .background(Circle().fill(Color(.systemGray5)))
+                }
+            }
+
+            // Quick action chips
+            HStack(spacing: 8) {
+                quickActionChip(icon: "eye", text: "View Details") {
+                    viewModel.quickActionScreenshot = nil
+                    selectedScreenshot = screenshot
+                }
+                if screenshot.category == "product" {
+                    quickActionChip(icon: "bell", text: "Track Price") {
+                        viewModel.quickActionScreenshot = nil
+                        selectedScreenshot = screenshot
+                    }
+                } else if screenshot.category == "flight" {
+                    quickActionChip(icon: "calendar.badge.plus", text: "Add to Calendar") {
+                        viewModel.quickActionScreenshot = nil
+                        selectedScreenshot = screenshot
+                    }
+                } else if screenshot.category == "recipe" {
+                    quickActionChip(icon: "cart", text: "Shopping List") {
+                        viewModel.quickActionScreenshot = nil
+                        selectedScreenshot = screenshot
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, AppSpacing.lg)
+        .padding(.vertical, AppSpacing.sm)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
+        )
+        .padding(.horizontal, AppSpacing.lg)
+        .padding(.vertical, AppSpacing.xs)
+    }
+
+    private func quickActionChip(icon: String, text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 11))
+                Text(text)
+                    .font(.system(size: 12, weight: .medium))
+            }
+            .foregroundColor(AppColors.accentPrimary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(AppColors.accentPrimary.opacity(0.12)))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func categoryIcon(_ category: String?) -> String {
+        switch category {
+        case "product": return "bag"
+        case "flight": return "airplane"
+        case "recipe": return "fork.knife"
+        case "article": return "doc.text"
+        case "event": return "calendar"
+        case "receipt": return "receipt"
+        default: return "sparkles"
+        }
     }
 
 }
