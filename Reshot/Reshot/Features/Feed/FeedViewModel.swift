@@ -3,11 +3,31 @@ import Supabase
 
 @MainActor
 final class FeedViewModel: ObservableObject {
-    @Published var screenshots: [Screenshot] = []
+    @Published var allScreenshots: [Screenshot] = []
     @Published var selectedCategory: String? = nil
     @Published var isLoading = false
 
     private var realtimeChannel: RealtimeChannelV2?
+
+    /// Filtered screenshots based on selected category (client-side filtering)
+    var screenshots: [Screenshot] {
+        guard let category = selectedCategory else {
+            return allScreenshots
+        }
+        return allScreenshots.filter { $0.category == category }
+    }
+
+    /// Unique categories from all screenshots, sorted by count (most first)
+    var availableCategories: [String] {
+        let categoryCounts = allScreenshots
+            .compactMap { $0.category }
+            .reduce(into: [String: Int]()) { counts, category in
+                counts[category, default: 0] += 1
+            }
+        return categoryCounts
+            .sorted { $0.value > $1.value }
+            .map { $0.key }
+    }
 
     func loadScreenshots() async {
         isLoading = true
@@ -15,14 +35,10 @@ final class FeedViewModel: ObservableObject {
         do {
             let userId = try await SupabaseManager.shared.client.auth.session.user.id
 
-            var query = SupabaseManager.shared.client
+            let query = SupabaseManager.shared.client
                 .from("screenshots")
                 .select("id, user_id, image_path, source_app, captured_at, processed_at, status, category, title, summary, extracted_data, source_url, created_at")
                 .eq("user_id", value: userId)
-
-            if let category = selectedCategory {
-                query = query.eq("category", value: category)
-            }
 
             let response = try await query.order("created_at", ascending: false).execute()
             let decoder = JSONDecoder()
@@ -44,7 +60,7 @@ final class FeedViewModel: ObservableObject {
                 if let date = fmt2.date(from: trimmed) { return date }
                 return Date()
             }
-            screenshots = try decoder.decode([Screenshot].self, from: response.data)
+            allScreenshots = try decoder.decode([Screenshot].self, from: response.data)
         } catch {
             print("Error loading screenshots: \(error)")
         }
@@ -77,15 +93,15 @@ final class FeedViewModel: ObservableObject {
             Task {
                 for await insertion in insertions {
                     if let new: Screenshot = try? insertion.decodeRecord(as: Screenshot.self, decoder: .iso8601) {
-                        self.screenshots.insert(new, at: 0)
+                        self.allScreenshots.insert(new, at: 0)
                     }
                 }
             }
 
             for await update in updates {
                 if let updated: Screenshot = try? update.decodeRecord(as: Screenshot.self, decoder: .iso8601) {
-                    if let idx = self.screenshots.firstIndex(where: { $0.id == updated.id }) {
-                        self.screenshots[idx] = updated
+                    if let idx = self.allScreenshots.firstIndex(where: { $0.id == updated.id }) {
+                        self.allScreenshots[idx] = updated
                     }
                 }
             }
@@ -96,8 +112,8 @@ final class FeedViewModel: ObservableObject {
 
     func retryScreenshot(_ screenshot: Screenshot) async {
         // Set status back to processing locally for immediate UI feedback
-        if let idx = screenshots.firstIndex(where: { $0.id == screenshot.id }) {
-            screenshots[idx] = Screenshot(
+        if let idx = allScreenshots.firstIndex(where: { $0.id == screenshot.id }) {
+            allScreenshots[idx] = Screenshot(
                 id: screenshot.id,
                 userId: screenshot.userId,
                 imagePath: screenshot.imagePath,
@@ -157,7 +173,7 @@ final class FeedViewModel: ObservableObject {
                 .delete()
                 .eq("id", value: screenshot.id)
                 .execute()
-            screenshots.removeAll { $0.id == screenshot.id }
+            allScreenshots.removeAll { $0.id == screenshot.id }
         } catch {
             print("Delete error: \(error)")
         }

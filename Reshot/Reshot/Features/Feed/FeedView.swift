@@ -17,11 +17,8 @@ struct FeedView: View {
 
                 VStack(spacing: 0) {
                     // Filter chips
-                    FilterChips(selected: $viewModel.selectedCategory)
+                    FilterChips(selected: $viewModel.selectedCategory, categories: viewModel.availableCategories)
                         .padding(.vertical, AppSpacing.sm)
-                        .onChange(of: viewModel.selectedCategory) {
-                            Task { await viewModel.loadScreenshots() }
-                        }
 
                     // Processing indicator
                     if screenshotMonitor.isProcessing {
