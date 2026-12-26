@@ -1,68 +1,87 @@
-
 name: Build Reshot IPA
 
 on:
+
   workflow_dispatch:
+
   push:
+
     branches:
+
       - main
 
 jobs:
+
   build:
+
     name: Build iOS IPA
+
     runs-on: macos-15-intel
 
     steps:
-      - name: Checkout source code
+
+      - name: Checkout source
+
         uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: |
-          xcodebuild -version
+      - name: Check Xcode
 
-      - name: Check project and scheme
+        run: xcodebuild -version
+
+      - name: Check project
+
         run: |
+
           xcodebuild -list \
+
             -project Reshot/Reshot.xcodeproj
 
-      - name: Resolve dependencies
-        run: |
-          xcodebuild \
-            -resolvePackageDependencies \
-            -project Reshot/Reshot.xcodeproj \
-            -scheme Reshot
+      - name: Build app
 
-      - name: Build iOS app
         run: |
+
           xcodebuild \
+
             -project Reshot/Reshot.xcodeproj \
+
             -scheme Reshot \
+
             -configuration Release \
+
             -sdk iphoneos \
+
             -destination 'generic/platform=iOS' \
+
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+
             CODE_SIGNING_ALLOWED=NO \
+
             build
 
-      - name: Package unsigned IPA
-        run: |
-          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/Reshot.app"
+      - name: Package IPA
 
-          if [ ! -d "$APP_PATH" ]; then
-            echo "App build not found!"
-            exit 1
-          fi
+        run: |
+
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/Reshot.app"
+
+          test -d "$APP" || exit 1
 
           mkdir -p "$RUNNER_TEMP/Payload"
-          cp -R "$APP_PATH" "$RUNNER_TEMP/Payload/"
+
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
 
           cd "$RUNNER_TEMP"
+
           zip -r Reshot.ipa Payload
 
-      - name: Upload IPA artifact
+      - name: Upload IPA
+
         uses: actions/upload-artifact@v4
+
         with:
+
           name: Reshot-IPA
+
           path: ${{ runner.temp }}/Reshot.ipa
-          if-no-files-found: error
+
           retention-days: 7
