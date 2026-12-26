@@ -1,0 +1,35 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Find project
+        run: |
+          SPEC=$(find . -name project.yml -not -path '*/.*' | head -1)
+          PROJECT=$(find . -name '*.xcodeproj' -not -path '*/.*' | head -1)
+          if [ -z "$PROJECT" ] && [ -n "$SPEC" ]; then
+            brew install xcodegen
+            (cd "$(dirname "$SPEC")" && xcodegen generate)
+            PROJECT=$(find . -name '*.xcodeproj' -not -path '*/.*' | head -1)
+          fi
+          if [ -z "$PROJECT" ]; then echo "No Xcode project found"; exit 1; fi
+          SCHEMES=$(xcodebuild -list -json -project "$PROJECT" | jq -r '.project.schemes[]')
+          SCHEME=$(echo "$SCHEMES" | grep -ix reshot || echo "$SCHEMES" | head -1)
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          xcodebuild -project "$PROJECT" -scheme "$SCHEME
