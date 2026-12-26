@@ -1,0 +1,37 @@
+
+workflows:
+  reshot-ios:
+    name: Build Reshot iOS
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+
+    scripts:
+      - name: Check Xcode project
+        script: |
+          xcodebuild -list -project "Reshot/Reshot.xcodeproj"
+
+      - name: Build unsigned iOS app
+        script: |
+          xcodebuild \
+            -project "Reshot/Reshot.xcodeproj" \
+            -scheme "Reshot" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA
+        script: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" -print -quit)
+          test -n "$APP_PATH"
+          mkdir -p ipa/Payload
+          cp -R "$APP_PATH" ipa/Payload/
+          cd ipa
+          zip -r Reshot.ipa Payload
+
+    artifacts:
+      - ipa/*.ipa
