@@ -10,6 +10,11 @@ struct FeedView: View {
 
     private let columnSpacing: CGFloat = 10
 
+    private func sourceURL(for screenshot: Screenshot) -> URL? {
+        guard let sourceUrl = screenshot.sourceUrl else { return nil }
+        return URL(string: sourceUrl)
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -113,7 +118,7 @@ struct FeedView: View {
                                             Label("Share", systemImage: "square.and.arrow.up")
                                         }
 
-                                        if let url = screenshot.sourceUrl, let sourceURL = URL(string: url) {
+                                        if let sourceURL = sourceURL(for: screenshot) {
                                             Button {
                                                 UIApplication.shared.open(sourceURL)
                                             } label: {
