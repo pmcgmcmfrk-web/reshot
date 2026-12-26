@@ -1,1 +1,68 @@
 
+name: Build Reshot IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build iOS IPA
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+
+      - name: Check project and scheme
+        run: |
+          xcodebuild -list \
+            -project Reshot/Reshot.xcodeproj
+
+      - name: Resolve dependencies
+        run: |
+          xcodebuild \
+            -resolvePackageDependencies \
+            -project Reshot/Reshot.xcodeproj \
+            -scheme Reshot
+
+      - name: Build iOS app
+        run: |
+          xcodebuild \
+            -project Reshot/Reshot.xcodeproj \
+            -scheme Reshot \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/Reshot.app"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "App build not found!"
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/Payload/"
+
+          cd "$RUNNER_TEMP"
+          zip -r Reshot.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reshot-IPA
+          path: ${{ runner.temp }}/Reshot.ipa
+          if-no-files-found: error
+          retention-days: 7
