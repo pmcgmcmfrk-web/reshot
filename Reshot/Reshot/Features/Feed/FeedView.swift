@@ -96,7 +96,7 @@ struct FeedView: View {
                             MasonryGrid(
                                 items: viewModel.screenshots,
                                 spacing: columnSpacing
-                            ) { screenshot, index in
+                            ) { screenshot in
                                 ScreenshotCard(screenshot: screenshot) {
                                     if screenshot.status == "failed" {
                                         Task { await viewModel.retryScreenshot(screenshot) }
@@ -138,8 +138,7 @@ struct FeedView: View {
                                 .opacity(cardsAppeared ? 1 : 0)
                                 .offset(y: cardsAppeared ? 0 : 20)
                                 .animation(
-                                    .spring(response: 0.5, dampingFraction: 0.8)
-                                        .delay(Double(index) * 0.04),
+                                    .spring(response: 0.5, dampingFraction: 0.8),
                                     value: cardsAppeared
                                 )
                             }
