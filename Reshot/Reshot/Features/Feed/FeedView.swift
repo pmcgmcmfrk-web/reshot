@@ -10,6 +10,56 @@ struct FeedView: View {
 
     private let columnSpacing: CGFloat = 10
 
+    private func screenshotCard(for screenshot: Screenshot) -> some View {
+        ScreenshotCard(screenshot: screenshot) {
+            if screenshot.status == "failed" {
+                Task { await viewModel.retryScreenshot(screenshot) }
+            } else {
+                selectedScreenshot = screenshot
+            }
+        }
+        .contextMenu {
+            if screenshot.status == "done" {
+                Button {
+                    let text = [screenshot.title, screenshot.summary, screenshot.sourceUrl]
+                        .compactMap { $0 }.joined(separator: "\n")
+                    let activityController = UIActivityViewController(
+                        activityItems: [text],
+                        applicationActivities: nil
+                    )
+                    if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                       let rootViewController = windowScene.windows.first?.rootViewController {
+                        rootViewController.present(activityController, animated: true)
+                    }
+                } label: {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                }
+
+                if let sourceURL = sourceURL(for: screenshot) {
+                    Button {
+                        UIApplication.shared.open(sourceURL)
+                    } label: {
+                        Label("Open Source", systemImage: "safari")
+                    }
+                }
+
+                Divider()
+            }
+
+            Button(role: .destructive) {
+                Task { await viewModel.deleteScreenshot(screenshot) }
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
+        }
+        .opacity(cardsAppeared ? 1 : 0)
+        .offset(y: cardsAppeared ? 0 : 20)
+        .animation(
+            .spring(response: 0.5, dampingFraction: 0.8),
+            value: cardsAppeared
+        )
+    }
+
     private func sourceURL(for screenshot: Screenshot) -> URL? {
         guard let sourceUrl = screenshot.sourceUrl else { return nil }
         return URL(string: sourceUrl)
@@ -97,50 +147,7 @@ struct FeedView: View {
                                 items: viewModel.screenshots,
                                 spacing: columnSpacing
                             ) { screenshot in
-                                ScreenshotCard(screenshot: screenshot) {
-                                    if screenshot.status == "failed" {
-                                        Task { await viewModel.retryScreenshot(screenshot) }
-                                    } else {
-                                        selectedScreenshot = screenshot
-                                    }
-                                }
-                                .contextMenu {
-                                    if screenshot.status == "done" {
-                                        Button {
-                                            let text = [screenshot.title, screenshot.summary, screenshot.sourceUrl]
-                                                .compactMap { $0 }.joined(separator: "\n")
-                                            let av = UIActivityViewController(activityItems: [text], applicationActivities: nil)
-                                            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                                               let rootVC = windowScene.windows.first?.rootViewController {
-                                                rootVC.present(av, animated: true)
-                                            }
-                                        } label: {
-                                            Label("Share", systemImage: "square.and.arrow.up")
-                                        }
-
-                                        if let sourceURL = sourceURL(for: screenshot) {
-                                            Button {
-                                                UIApplication.shared.open(sourceURL)
-                                            } label: {
-                                                Label("Open Source", systemImage: "safari")
-                                            }
-                                        }
-
-                                        Divider()
-                                    }
-
-                                    Button(role: .destructive) {
-                                        Task { await viewModel.deleteScreenshot(screenshot) }
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                }
-                                .opacity(cardsAppeared ? 1 : 0)
-                                .offset(y: cardsAppeared ? 0 : 20)
-                                .animation(
-                                    .spring(response: 0.5, dampingFraction: 0.8),
-                                    value: cardsAppeared
-                                )
+                                screenshotCard(for: screenshot)
                             }
                             .padding(.horizontal, AppSpacing.lg)
                             .padding(.bottom, 100)
