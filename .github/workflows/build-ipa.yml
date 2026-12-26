@@ -15,22 +15,32 @@ jobs:
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
-      - name: Find project
-        run: |
-          SPEC=$(find . -name project.yml -not -path '*/.*' | head -1)
-          PROJECT=$(find . -name '*.xcodeproj' -not -path '*/.*' | head -1)
-          if [ -z "$PROJECT" ] && [ -n "$SPEC" ]; then
-            brew install xcodegen
-            (cd "$(dirname "$SPEC")" && xcodegen generate)
-            PROJECT=$(find . -name '*.xcodeproj' -not -path '*/.*' | head -1)
-          fi
-          if [ -z "$PROJECT" ]; then echo "No Xcode project found"; exit 1; fi
-          SCHEMES=$(xcodebuild -list -json -project "$PROJECT" | jq -r '.project.schemes[]')
-          SCHEME=$(echo "$SCHEMES" | grep -ix reshot || echo "$SCHEMES" | head -1)
-          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
-          echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
-
       - name: Build
         run: |
-          xcodebuild -project "$PROJECT" -scheme "$SCHEME" \
-            -configuration Release -sdk
+          xcodebuild \
+            -project "Reshot/Reshot.xcodeproj" \
+            -scheme "Reshot" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" -print -quit)
+          test -n "$APP_PATH"
+          rm -rf ipa
+          mkdir -p ipa/Payload
+          cp -R "$APP_PATH" ipa/Payload/
+          cd ipa
+          zip -qry Reshot.ipa Payload
+          ls -lh Reshot.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reshot-unsigned-ipa
+          path: ipa/Reshot.ipa
+          if-no-files-found: error
